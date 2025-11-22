@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Realistic Water Cycle Animation</title>
+    <style>
+      body {
+        margin: 0;
+        background: linear-gradient(#87ceeb, #ffffff);
+        font-family: Arial, sans-serif;
+      }
+
+      .cycle-container {
+        text-align: center;
+        padding: 20px;
+      }
+
+      .animation-area {
+        position: relative;
+        width: 600px;
+        height: 400px;
+        margin: 0 auto;
+        background: linear-gradient(to top, #1e90ff 60%, #87ceeb 100%);
+        border: 2px solid #000;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .sun {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        width: 80px;
+        height: 80px;
+        background: radial-gradient(circle, #ffd700, #ffa500);
+        border-radius: 50%;
+        z-index: 3;
+      }
+
+      .heat-rays {
+        position: absolute;
+        top: -50px;
+        left: -50px;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 165, 0, 0.6),
+          transparent 70%
+        );
+        border-radius: 50%;
+        animation: pulse-rays 3s infinite;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      @keyframes pulse-rays {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.6;
+        }
+        50% {
+          transform: scale(1.7);
+          opacity: 1;
+        }
+      }
+
+      .cloud-form {
+        position: absolute;
+        background: #fff;
+        border-radius: 50%;
+        opacity: 0;
+        animation: formCloud 10s forwards;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+      }
+
+      @keyframes formCloud {
+        0% {
+          opacity: 0;
+          transform: scale(0.3);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .water {
+        position: absolute;
+        bottom: 0;
+        left: 100px;
+        width: 400px;
+        height: 100px;
+        background: #1e90ff;
+        border-radius: 0 0 30px 30px;
+      }
+
+      .background-hill {
+        position: absolute;
+        bottom: 80px;
+        left: 0;
+        width: 100%;
+        height: 50px;
+        background: #228b22;
+        border-top-left-radius: 50%;
+        border-top-right-radius: 50%;
+      }
+
+      .steam {
+        position: absolute;
+        bottom: 120px;
+        width: 10px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.6);
+        animation: rise 4s ease-in forwards, curl 4s infinite;
+        border-radius: 50%;
+      }
+
+      @keyframes rise {
+        from {
+          transform: translateY(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateY(-100px);
+          opacity: 0;
+        }
+      }
+
+      @keyframes curl {
+        0% {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(10deg);
+        }
+        100% {
+          transform: rotate(-10deg);
+        }
+      }
+
+      .raindrop {
+        position: absolute;
+        width: 5px;
+        height: 15px;
+        background: #00f;
+        border-radius: 50%;
+        animation: fall 2.5s linear forwards, splash 2.5s ease-in;
+      }
+
+      @keyframes fall {
+        0% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(300px);
+        }
+      }
+
+      @keyframes splash {
+        90% {
+          box-shadow: 0 0 10px #00f;
+        }
+        100% {
+          box-shadow: none;
+        }
+      }
+
+      .storm {
+        position: absolute;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.2);
+        animation: stormFlash 2s infinite;
+        z-index: 4;
+        pointer-events: none;
+      }
+
+      @keyframes stormFlash {
+        0%,
+        100% {
+          opacity: 0.1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      .message {
+        margin: 20px;
+        font-size: 1.2em;
+        font-weight: bold;
+      }
+
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        background: #4caf50;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #45a049;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cycle-container">
+      <div class="animation-area">
+        <div class="background-hill"></div>
+        <div
+          class="sun"
+          onclick="evaporate()"
+          title="Click to show evaporation"
+        ></div>
+        <div class="heat-rays"></div>
+        <div
+          class="water"
+          onclick="collect()"
+          title="Click to show collection"
+        ></div>
+      </div>
+      <div class="message" id="message">
+        Click a part of the cycle to see what happens!
+      </div>
+      <button onclick="restartCycle()">Restart Cycle</button>
+    </div>
+
+    <script>
+      let steamInterval;
+      let rainInterval;
+      let cloudGrowInterval;
+      let cycleTimeouts = [];
+
+      function clearEffects() {
+        document
+          .querySelectorAll(".steam, .raindrop, .storm")
+          .forEach((el) => el.remove());
+        clearInterval(steamInterval);
+        clearInterval(rainInterval);
+        clearInterval(cloudGrowInterval);
+        cycleTimeouts.forEach((timeout) => clearTimeout(timeout));
+        cycleTimeouts = [];
+      }
+
+      function showMessage(text) {
+        document.getElementById("message").textContent = text;
+      }
+
+      function evaporate() {
+        showMessage(
+          "Evaporation: The sun heats the water and it rises as vapor."
+        );
+
+        steamInterval = setInterval(() => {
+          const steam = document.createElement("div");
+          steam.className = "steam";
+          steam.style.left = 330 + Math.random() * 40 + "px";
+          document.querySelector(".animation-area").appendChild(steam);
+          setTimeout(() => steam.remove(), 4000);
+        }, 200);
+
+        let cloudFormed = 0;
+        cloudGrowInterval = setInterval(() => {
+          if (cloudFormed > 80) {
+            clearInterval(cloudGrowInterval);
+            return;
+          }
+
+          const clusterX = 250 + Math.random() * 200;
+          const clusterY = 30 + Math.random() * 40;
+
+          const parts = 3 + Math.floor(Math.random() * 3);
+          for (let i = 0; i < parts; i++) {
+            const cloudForm = document.createElement("div");
+            cloudForm.className = "cloud-form";
+            cloudForm.style.left = clusterX + Math.random() * 40 + "px";
+            cloudForm.style.top = clusterY + Math.random() * 20 + "px";
+            cloudForm.style.width = 40 + Math.random() * 30 + "px";
+            cloudForm.style.height = 20 + Math.random() * 25 + "px";
+            document.querySelector(".animation-area").appendChild(cloudForm);
+          }
+
+          cloudFormed++;
+        }, 200);
+      }
+
+      function condensate() {
+        showMessage("Condensation: Clouds darken and rain begins.");
+
+        document.querySelectorAll(".cloud-form").forEach((cloud) => {
+          cloud.style.background = "#aaa";
+          cloud.style.boxShadow = "0 0 30px rgba(50,50,50,0.5)";
+        });
+
+        rainInterval = setInterval(() => {
+          const drop = document.createElement("div");
+          drop.className = "raindrop";
+          drop.style.left = 120 + Math.random() * 460 + "px";
+          drop.style.top = "90px";
+          document.querySelector(".animation-area").appendChild(drop);
+          setTimeout(() => drop.remove(), 2500);
+        }, 180);
+
+        const storm = document.createElement("div");
+        storm.className = "storm";
+        document.querySelector(".animation-area").appendChild(storm);
+      }
+
+      function collect() {
+        clearEffects();
+        showMessage(
+          "Collection: Rainwater gathers in lakes, rivers, and oceans."
+        );
+      }
+
+      function restartCycle() {
+        clearEffects();
+        showMessage(
+          "Evaporation: The sun heats the water and it rises as vapor."
+        );
+        evaporate();
+
+        const condenseTimeout = setTimeout(() => {
+          condensate();
+          showMessage(
+            "Condensation: Water vapor cools and forms clouds. Rain starts falling."
+          );
+        }, 8000);
+
+        const collectTimeout = setTimeout(() => {
+          collect();
+          showMessage(
+            "Collection: Rainwater gathers in lakes, rivers, and oceans."
+          );
+        }, 16000);
+
+        const restartTimeout = setTimeout(() => {
+          restartCycle();
+        }, 24000);
+
+        cycleTimeouts.push(condenseTimeout, collectTimeout, restartTimeout);
+      }
+
+      restartCycle();
+    </script>
+  </body>
+</html>

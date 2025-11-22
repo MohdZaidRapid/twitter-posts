@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Realistic Storm Water Cycle</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(
+          to bottom,
+          #87ceeb 0%,
+          #e0f6ff 50%,
+          #90ee90 100%
+        );
+        height: 100vh;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        transition: all 3s ease;
+      }
+
+      body.storm-mode {
+        background: linear-gradient(
+          to bottom,
+          #2f2f2f 0%,
+          #1c1c1c 50%,
+          #0f4f0f 100%
+        );
+      }
+
+      .scene {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+      }
+
+      /* Sky overlay for darkening effect */
+      .sky-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 70%;
+        background: rgba(0, 0, 0, 0);
+        transition: background 4s ease;
+        z-index: 5;
+      }
+
+      .sky-overlay.dark {
+        background: rgba(20, 20, 20, 0.8);
+      }
+
+      /* Wind effect */
+      .wind-lines {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      .wind-line {
+        position: absolute;
+        width: 30px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 1px;
+        opacity: 0;
+        animation: windBlow 2s linear infinite;
+      }
+
+      /* Sun */
+      .sun {
+        position: absolute;
+        top: 50px;
+        right: 100px;
+        width: 80px;
+        height: 80px;
+        background: radial-gradient(circle, #ffd700, #ffa500);
+        border-radius: 50%;
+        box-shadow: 0 0 30px #ffd700;
+        animation: sunPulse 3s ease-in-out infinite;
+        transition: opacity 4s ease, transform 4s ease;
+        z-index: 15;
+      }
+
+      .sun.hidden {
+        opacity: 0.1;
+        transform: translateY(-20px);
+      }
+
+      .sun-ray {
+        position: absolute;
+        width: 4px;
+        height: 20px;
+        background: #ffd700;
+        border-radius: 2px;
+        top: 50%;
+        left: 50%;
+        transform-origin: 2px 40px;
+        animation: sunRotate 8s linear infinite;
+      }
+
+      .sun-ray:nth-child(2) {
+        transform: rotate(45deg);
+      }
+      .sun-ray:nth-child(3) {
+        transform: rotate(90deg);
+      }
+      .sun-ray:nth-child(4) {
+        transform: rotate(135deg);
+      }
+      .sun-ray:nth-child(5) {
+        transform: rotate(180deg);
+      }
+      .sun-ray:nth-child(6) {
+        transform: rotate(225deg);
+      }
+      .sun-ray:nth-child(7) {
+        transform: rotate(270deg);
+      }
+      .sun-ray:nth-child(8) {
+        transform: rotate(315deg);
+      }
+
+      /* River */
+      .river {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 150px;
+        background: linear-gradient(to bottom, #4169e1, #191970);
+        border-radius: 50% 50% 0 0 / 20px 20px 0 0;
+        overflow: hidden;
+        transition: all 2s ease;
+      }
+
+      .river.stormy {
+        animation: riverTurbulence 1s ease-in-out infinite;
+        background: linear-gradient(to bottom, #2f4f4f, #1c1c1c);
+      }
+
+      .water-surface {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 20px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        animation: waterFlow 2s ease-in-out infinite;
+      }
+
+      .water-surface.choppy {
+        animation: choppyWater 0.5s ease-in-out infinite;
+      }
+
+      /* Steam particles */
+      .steam-container {
+        position: absolute;
+        bottom: 150px;
+        left: 0;
+        width: 100%;
+        height: 200px;
+        pointer-events: none;
+      }
+
+      .steam-particle {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 50%;
+        animation: steamRise 4s ease-out infinite;
+      }
+
+      .steam-particle.windy {
+        animation: steamRiseWindy 4s ease-out infinite;
+      }
+
+      /* Multiple cloud types */
+      .cloud {
+        position: absolute;
+        background: #fff;
+        border-radius: 50px;
+        opacity: 0.9;
+        animation: cloudMove 20s linear infinite;
+        z-index: 20;
+      }
+
+      .cloud:before,
+      .cloud:after {
+        content: "";
+        position: absolute;
+        background: #fff;
+        border-radius: 50px;
+      }
+
+      /* Light fluffy clouds */
+      .cloud-light {
+        width: 60px;
+        height: 30px;
+        opacity: 0.7;
+      }
+
+      .cloud-light:before {
+        top: -15px;
+        left: 8px;
+        width: 35px;
+        height: 35px;
+      }
+
+      .cloud-light:after {
+        top: -15px;
+        right: 10px;
+        width: 40px;
+        height: 25px;
+      }
+
+      /* Medium clouds */
+      .cloud-medium {
+        width: 100px;
+        height: 50px;
+        opacity: 0.8;
+      }
+
+      .cloud-medium:before {
+        top: -25px;
+        left: 15px;
+        width: 60px;
+        height: 60px;
+      }
+
+      .cloud-medium:after {
+        top: -25px;
+        right: 20px;
+        width: 70px;
+        height: 45px;
+      }
+
+      /* Heavy clouds */
+      .cloud-heavy {
+        width: 140px;
+        height: 70px;
+        background: #e0e0e0;
+        opacity: 0.9;
+      }
+
+      .cloud-heavy:before {
+        top: -35px;
+        left: 20px;
+        width: 80px;
+        height: 80px;
+        background: #e0e0e0;
+      }
+
+      .cloud-heavy:after {
+        top: -35px;
+        right: 25px;
+        width: 90px;
+        height: 60px;
+        background: #e0e0e0;
+      }
+
+      /* Storm clouds - multiple layers */
+      .storm-cloud-1 {
+        position: absolute;
+        top: 40px;
+        left: 30%;
+        width: 180px;
+        height: 70px;
+        background: #666;
+        border-radius: 50px;
+        opacity: 0;
+        animation: stormFormation1 6s ease-in-out 8s forwards;
+        z-index: 25;
+      }
+
+      .storm-cloud-1:before,
+      .storm-cloud-1:after {
+        content: "";
+        position: absolute;
+        background: #555;
+        border-radius: 50px;
+      }
+
+      .storm-cloud-1:before {
+        top: -35px;
+        left: 20px;
+        width: 90px;
+        height: 90px;
+      }
+
+      .storm-cloud-1:after {
+        top: -35px;
+        right: 25px;
+        width: 100px;
+        height: 70px;
+      }
+
+      .storm-cloud-2 {
+        position: absolute;
+        top: 60px;
+        left: 45%;
+        width: 220px;
+        height: 90px;
+        background: #444;
+        border-radius: 50px;
+        opacity: 0;
+        animation: stormFormation2 7s ease-in-out 10s forwards;
+        z-index: 30;
+      }
+
+      .storm-cloud-2:before,
+      .storm-cloud-2:after {
+        content: "";
+        position: absolute;
+        background: #333;
+        border-radius: 50px;
+      }
+
+      .storm-cloud-2:before {
+        top: -45px;
+        left: 30px;
+        width: 100px;
+        height: 100px;
+      }
+
+      .storm-cloud-2:after {
+        top: -45px;
+        right: 35px;
+        width: 120px;
+        height: 80px;
+      }
+
+      .storm-cloud-3 {
+        position: absolute;
+        top: 50px;
+        left: 60%;
+        width: 200px;
+        height: 80px;
+        background: #555;
+        border-radius: 50px;
+        opacity: 0;
+        animation: stormFormation3 8s ease-in-out 12s forwards;
+        z-index: 35;
+      }
+
+      .storm-cloud-3:before,
+      .storm-cloud-3:after {
+        content: "";
+        position: absolute;
+        background: #444;
+        border-radius: 50px;
+      }
+
+      .storm-cloud-3:before {
+        top: -40px;
+        left: 25px;
+        width: 95px;
+        height: 95px;
+      }
+
+      .storm-cloud-3:after {
+        top: -40px;
+        right: 30px;
+        width: 110px;
+        height: 75px;
+      }
+
+      /* Multiple Lightning bolts */
+      .lightning {
+        position: absolute;
+        width: 3px;
+        background: #ffd700;
+        opacity: 0;
+        box-shadow: 0 0 15px #ffd700, 0 0 30px #ffd700;
+        z-index: 40;
+      }
+
+      .lightning-1 {
+        top: 110px;
+        left: 35%;
+        height: 120px;
+        animation: lightning1 0.3s ease-in-out 16s infinite;
+        transform: rotate(5deg);
+      }
+
+      .lightning-2 {
+        top: 130px;
+        left: 55%;
+        height: 100px;
+        animation: lightning2 0.4s ease-in-out 17s infinite;
+        transform: rotate(-10deg);
+      }
+
+      .lightning-3 {
+        top: 120px;
+        left: 70%;
+        height: 110px;
+        animation: lightning3 0.5s ease-in-out 18s infinite;
+        transform: rotate(8deg);
+      }
+
+      /* Enhanced Rain */
+      .rain-container {
+        position: absolute;
+        top: 120px;
+        left: 20%;
+        width: 60%;
+        height: 400px;
+        opacity: 0;
+        animation: rainStart 2s ease-in 18s forwards;
+        z-index: 45;
+      }
+
+      .raindrop {
+        position: absolute;
+        width: 2px;
+        height: 25px;
+        background: linear-gradient(to bottom, transparent, #4169e1, #1e90ff);
+        border-radius: 0 0 2px 2px;
+        animation: rainFall 0.8s linear infinite;
+      }
+
+      .raindrop.heavy {
+        width: 3px;
+        height: 35px;
+        animation-duration: 0.6s;
+      }
+
+      /* Trees swaying in wind */
+      .tree {
+        position: absolute;
+        bottom: 150px;
+        width: 20px;
+        height: 100px;
+        background: #8b4513;
+        border-radius: 10px 10px 5px 5px;
+        transform-origin: bottom center;
+        animation: treeSway 3s ease-in-out infinite;
+      }
+
+      .tree:before {
+        content: "";
+        position: absolute;
+        top: -30px;
+        left: -15px;
+        width: 50px;
+        height: 50px;
+        background: #228b22;
+        border-radius: 50%;
+      }
+
+      .tree.windy {
+        animation: treeStormSway 1s ease-in-out infinite;
+      }
+
+      .tree-1 {
+        left: 10%;
+        animation-delay: 0s;
+      }
+      .tree-2 {
+        left: 20%;
+        animation-delay: 0.5s;
+      }
+      .tree-3 {
+        left: 80%;
+        animation-delay: 1s;
+      }
+      .tree-4 {
+        left: 90%;
+        animation-delay: 1.5s;
+      }
+
+      /* Controls */
+      .controls {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 100;
+      }
+
+      .control-btn {
+        background: rgba(255, 255, 255, 0.8);
+        border: none;
+        padding: 10px 15px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+      }
+
+      .control-btn:hover {
+        background: rgba(255, 255, 255, 1);
+        transform: translateY(-2px);
+      }
+
+      /* Info panel */
+      .info-panel {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 15px;
+        border-radius: 10px;
+        max-width: 350px;
+        font-size: 14px;
+        z-index: 100;
+        transition: all 0.3s ease;
+      }
+
+      .info-panel.storm-mode {
+        background: rgba(50, 50, 50, 0.9);
+        color: white;
+      }
+
+      /* Animations */
+      @keyframes sunPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 30px #ffd700;
+        }
+        50% {
+          transform: scale(1.1);
+          box-shadow: 0 0 50px #ffd700;
+        }
+      }
+
+      @keyframes sunRotate {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes waterFlow {
+        0%,
+        100% {
+          transform: translateX(-100px);
+        }
+        50% {
+          transform: translateX(100px);
+        }
+      }
+
+      @keyframes choppyWater {
+        0%,
+        100% {
+          transform: translateX(-50px) scaleY(1);
+        }
+        25% {
+          transform: translateX(-25px) scaleY(1.2);
+        }
+        50% {
+          transform: translateX(0px) scaleY(0.8);
+        }
+        75% {
+          transform: translateX(25px) scaleY(1.3);
+        }
+      }
+
+      @keyframes riverTurbulence {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-5px);
+        }
+      }
+
+      @keyframes steamRise {
+        0% {
+          bottom: 0;
+          opacity: 0.8;
+          transform: translateX(0) scale(0.5);
+        }
+        50% {
+          opacity: 1;
+          transform: translateX(20px) scale(1);
+        }
+        100% {
+          bottom: 200px;
+          opacity: 0;
+          transform: translateX(40px) scale(1.5);
+        }
+      }
+
+      @keyframes steamRiseWindy {
+        0% {
+          bottom: 0;
+          opacity: 0.8;
+          transform: translateX(0) scale(0.5);
+        }
+        30% {
+          opacity: 1;
+          transform: translateX(60px) scale(1);
+        }
+        70% {
+          opacity: 0.7;
+          transform: translateX(120px) scale(1.2);
+        }
+        100% {
+          bottom: 200px;
+          opacity: 0;
+          transform: translateX(180px) scale(1.8);
+        }
+      }
+
+      @keyframes cloudMove {
+        0% {
+          left: -250px;
+        }
+        100% {
+          left: calc(100% + 250px);
+        }
+      }
+
+      @keyframes stormFormation1 {
+        0% {
+          opacity: 0;
+          transform: scale(0.3) rotate(-5deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotate(0deg);
+        }
+      }
+
+      @keyframes stormFormation2 {
+        0% {
+          opacity: 0;
+          transform: scale(0.4) rotate(3deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotate(0deg);
+        }
+      }
+
+      @keyframes stormFormation3 {
+        0% {
+          opacity: 0;
+          transform: scale(0.2) rotate(-3deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotate(0deg);
+        }
+      }
+
+      @keyframes lightning1 {
+        0%,
+        85%,
+        100% {
+          opacity: 0;
+        }
+        5%,
+        15%,
+        25%,
+        35% {
+          opacity: 1;
+        }
+        10%,
+        20%,
+        30% {
+          opacity: 0.3;
+        }
+      }
+
+      @keyframes lightning2 {
+        0%,
+        90%,
+        100% {
+          opacity: 0;
+        }
+        10%,
+        20%,
+        30% {
+          opacity: 1;
+        }
+        15%,
+        25% {
+          opacity: 0.5;
+        }
+      }
+
+      @keyframes lightning3 {
+        0%,
+        80%,
+        100% {
+          opacity: 0;
+        }
+        15%,
+        25%,
+        35%,
+        45% {
+          opacity: 1;
+        }
+        20%,
+        30%,
+        40% {
+          opacity: 0.4;
+        }
+      }
+
+      @keyframes rainStart {
+        0% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      @keyframes rainFall {
+        0% {
+          top: 0;
+          opacity: 1;
+        }
+        100% {
+          top: 350px;
+          opacity: 0;
+        }
+      }
+
+      @keyframes windBlow {
+        0% {
+          left: -50px;
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          left: calc(100% + 50px);
+          opacity: 0;
+        }
+      }
+
+      @keyframes treeSway {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        25% {
+          transform: rotate(2deg);
+        }
+        75% {
+          transform: rotate(-2deg);
+        }
+      }
+
+      @keyframes treeStormSway {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        25% {
+          transform: rotate(15deg);
+        }
+        50% {
+          transform: rotate(-10deg);
+        }
+        75% {
+          transform: rotate(12deg);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .sun {
+          top: 30px;
+          right: 50px;
+          width: 60px;
+          height: 60px;
+        }
+        .info-panel {
+          font-size: 12px;
+          max-width: 280px;
+        }
+        .storm-cloud-1,
+        .storm-cloud-2,
+        .storm-cloud-3 {
+          width: 120px;
+          height: 50px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene">
+      <!-- Sky overlay for darkening -->
+      <div class="sky-overlay" id="skyOverlay"></div>
+
+      <!-- Wind lines -->
+      <div class="wind-lines" id="windLines"></div>
+
+      <!-- Sun -->
+      <div class="sun" id="sun">
+        <div class="sun-ray"></div>
+        <div class="sun-ray"></div>
+        <div class="sun-ray"></div>
+        <div class="sun-ray"></div>
+        <div class="sun-ray"></div>
+        <div class="sun-ray"></div>
+        <div class="sun-ray"></div>
+        <div class="sun-ray"></div>
+      </div>
+
+      <!-- River -->
+      <div class="river" id="river">
+        <div class="water-surface" id="waterSurface"></div>
+      </div>
+
+      <!-- Trees -->
+      <div class="tree tree-1" id="tree1"></div>
+      <div class="tree tree-2" id="tree2"></div>
+      <div class="tree tree-3" id="tree3"></div>
+      <div class="tree tree-4" id="tree4"></div>
+
+      <!-- Steam Container -->
+      <div class="steam-container" id="steamContainer"></div>
+
+      <!-- Multiple Clouds -->
+      <div
+        class="cloud cloud-light"
+        style="
+          top: 120px;
+          left: -80px;
+          animation-delay: 0s;
+          animation-duration: 25s;
+        "
+      ></div>
+      <div
+        class="cloud cloud-medium"
+        style="
+          top: 90px;
+          left: -120px;
+          animation-delay: -5s;
+          animation-duration: 30s;
+        "
+      ></div>
+      <div
+        class="cloud cloud-light"
+        style="
+          top: 140px;
+          left: -60px;
+          animation-delay: -10s;
+          animation-duration: 22s;
+        "
+      ></div>
+      <div
+        class="cloud cloud-heavy"
+        style="
+          top: 80px;
+          left: -150px;
+          animation-delay: -15s;
+          animation-duration: 35s;
+        "
+      ></div>
+      <div
+        class="cloud cloud-medium"
+        style="
+          top: 110px;
+          left: -100px;
+          animation-delay: -20s;
+          animation-duration: 28s;
+        "
+      ></div>
+      <div
+        class="cloud cloud-light"
+        style="
+          top: 130px;
+          left: -40px;
+          animation-delay: -25s;
+          animation-duration: 20s;
+        "
+      ></div>
+
+      <!-- Storm Clouds -->
+      <div class="storm-cloud-1"></div>
+      <div class="storm-cloud-2"></div>
+      <div class="storm-cloud-3"></div>
+
+      <!-- Multiple Lightning bolts -->
+      <div class="lightning lightning-1"></div>
+      <div class="lightning lightning-2"></div>
+      <div class="lightning lightning-3"></div>
+
+      <!-- Rain -->
+      <div class="rain-container" id="rainContainer"></div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="control-btn" onclick="restartCycle()">
+          🔄 Restart Storm
+        </button>
+        <button class="control-btn" onclick="toggleSteam()">
+          💨 Toggle Steam
+        </button>
+        <button class="control-btn" onclick="toggleWind()">
+          🌪️ Toggle Wind
+        </button>
+        <button class="control-btn" onclick="skipToStorm()">
+          ⚡ Skip to Storm
+        </button>
+      </div>
+
+      <!-- Info Panel -->
+      <div class="info-panel" id="infoPanel">
+        <h3>🌊 Realistic Storm Water Cycle</h3>
+        <p><strong>☀️ Phase 1:</strong> Sun heats river water</p>
+        <p><strong>💨 Phase 2:</strong> Steam evaporates and rises</p>
+        <p><strong>☁️ Phase 3:</strong> Multiple clouds form and gather</p>
+        <p><strong>🌑 Phase 4:</strong> Sky darkens as storm builds</p>
+        <p><strong>⚡ Phase 5:</strong> Lightning and heavy rain</p>
+        <p><strong>🌪️ Phase 6:</strong> Strong winds affect everything</p>
+      </div>
+    </div>
+
+    <script>
+      let steamActive = true;
+      let windActive = false;
+      let stormMode = false;
+
+      // Create steam particles
+      function createSteamParticle() {
+        if (!steamActive) return;
+
+        const steamContainer = document.getElementById("steamContainer");
+        const particle = document.createElement("div");
+        particle.className = windActive
+          ? "steam-particle windy"
+          : "steam-particle";
+
+        particle.style.left = Math.random() * 100 + "%";
+        particle.style.animationDelay = Math.random() * 2 + "s";
+        particle.style.animationDuration = 3 + Math.random() * 2 + "s";
+
+        steamContainer.appendChild(particle);
+
+        setTimeout(() => {
+          if (steamContainer.contains(particle)) {
+            steamContainer.removeChild(particle);
+          }
+        }, 6000);
+      }
+
+      // Create wind lines
+      function createWindLine() {
+        if (!windActive) return;
+
+        const windLines = document.getElementById("windLines");
+        const line = document.createElement("div");
+        line.className = "wind-line";
+
+        line.style.top = Math.random() * 60 + "%";
+        line.style.animationDelay = Math.random() * 1 + "s";
+        line.style.animationDuration = 1.5 + Math.random() + "s";
+
+        windLines.appendChild(line);
+
+        setTimeout(() => {
+          if (windLines.contains(line)) {
+            windLines.removeChild(line);
+          }
+        }, 3000);
+      }
+
+      // Create raindrops
+      function createRaindrop() {
+        const rainContainer = document.getElementById("rainContainer");
+        const drop = document.createElement("div");
+        drop.className = Math.random() > 0.7 ? "raindrop heavy" : "raindrop";
+
+        drop.style.left = Math.random() * 100 + "%";
+        drop.style.animationDelay = Math.random() * 0.3 + "s";
+        drop.style.animationDuration = 0.6 + Math.random() * 0.4 + "s";
+
+        rainContainer.appendChild(drop);
+
+        setTimeout(() => {
+          if (rainContainer.contains(drop)) {
+            rainContainer.removeChild(drop);
+          }
+        }, 1200);
+      }
+
+      // Activate storm mode
+      function activateStormMode() {
+        stormMode = true;
+        windActive = true;
+
+        // Darken the sky
+        document.body.classList.add("storm-mode");
+        document.getElementById("skyOverlay").classList.add("dark");
+        document.getElementById("infoPanel").classList.add("storm-mode");
+
+        // Hide/dim the sun
+        document.getElementById("sun").classList.add("hidden");
+
+        // Make river stormy
+        document.getElementById("river").classList.add("stormy");
+        document.getElementById("waterSurface").classList.add("choppy");
+
+        // Make trees sway violently
+        const trees = document.querySelectorAll(".tree");
+        trees.forEach((tree) => {
+          tree.classList.add("windy");
+        });
+
+        // Start wind effects
+        setInterval(createWindLine, 100);
+      }
+
+      // Start steam generation
+      function startSteam() {
+        setInterval(createSteamParticle, 150);
+      }
+
+      // Start rain generation
+      function startRain() {
+        setTimeout(() => {
+          const rainInterval = setInterval(createRaindrop, 30);
+          // Stop heavy rain after 2 minutes
+          setTimeout(() => {
+            clearInterval(rainInterval);
+            // Light rain continues
+            setInterval(createRaindrop, 200);
+          }, 120000);
+        }, 18000);
+      }
+
+      // Start storm sequence
+      function startStormSequence() {
+        // Activate storm mode when storm clouds start forming
+        setTimeout(() => {
+          activateStormMode();
+        }, 8000);
+      }
+
+      // Toggle functions
+      function toggleSteam() {
+        steamActive = !steamActive;
+        const steamContainer = document.getElementById("steamContainer");
+        if (!steamActive) {
+          steamContainer.innerHTML = "";
+        }
+      }
+
+      function toggleWind() {
+        windActive = !windActive;
+        const windLines = document.getElementById("windLines");
+        if (!windActive) {
+          windLines.innerHTML = "";
+        }
+      }
+
+      function skipToStorm() {
+        // Immediately activate storm mode
+        activateStormMode();
+
+        // Start rain immediately
+        const rainContainer = document.getElementById("rainContainer");
+        rainContainer.style.animation = "rainStart 1s ease-in 0s forwards";
+
+        // Start heavy rain
+        const rainInterval = setInterval(createRaindrop, 25);
+      }
+
+      // Restart the entire cycle
+      function restartCycle() {
+        // Reset all states
+        stormMode = false;
+        windActive = false;
+        steamActive = true;
+
+        // Clear all particles
+        document.getElementById("steamContainer").innerHTML = "";
+        document.getElementById("rainContainer").innerHTML = "";
+        document.getElementById("windLines").innerHTML = "";
+
+        // Reset visual states
+        document.body.classList.remove("storm-mode");
+        document.getElementById("skyOverlay").classList.remove("dark");
+        document.getElementById("infoPanel").classList.remove("storm-mode");
+        document.getElementById("sun").classList.remove("hidden");
+        document.getElementById("river").classList.remove("stormy");
+        document.getElementById("waterSurface").classList.remove("choppy");
+
+        // Reset trees
+        const trees = document.querySelectorAll(".tree");
+        trees.forEach((tree) => {
+          tree.classList.remove("windy");
+        });
+
+        // Reset animations
+        const elements = [
+          ".storm-cloud-1",
+          ".storm-cloud-2",
+          ".storm-cloud-3",
+          ".lightning-1",
+          ".lightning-2",
+          ".lightning-3",
+          "#rainContainer",
+        ];
+
+        elements.forEach((selector) => {
+          const element = document.querySelector(selector);
+          if (element) {
+            element.style.animation = "none";
+            setTimeout(() => {
+              element.style.animation = "";
+            }, 10);
+          }
+        });
+
+        // Restart sequences
+        startStormSequence();
+        startRain();
+      }
+
+      // Create thunder sound effect
+      function createThunderSound() {
+        if (
+          typeof AudioContext !== "undefined" ||
+          typeof webkitAudioContext !== "undefined"
+        ) {
+          try {
+            const audioContext = new (window.AudioContext ||
+              window.webkitAudioContext)();
+
+            // Multiple thunder sounds at different times
+            [16000, 17000, 18000, 20000, 22000].forEach((time, index) => {
+              setTimeout(() => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                const baseFreq = 40 + index * 10;
+                oscillator.frequency.setValueAtTime(
+                  baseFreq,
+                  audioContext.currentTime
+                );
+                oscillator.frequency.exponentialRampToValueAtTime(
+                  20,
+                  audioContext.currentTime + 0.8
+                );
+
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                gainNode.gain.linearRampToValueAtTime(
+                  0.15,
+                  audioContext.currentTime + 0.02
+                );
+                gainNode.gain.exponentialRampToValueAtTime(
+                  0.001,
+                  audioContext.currentTime + 0.8
+                );
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.8);
+              }, time);
+            });
+          } catch (e) {
+            console.log("Audio not supported");
+          }
+        }
+      }
+
+      // Initialize the simulation
+      document.addEventListener("DOMContentLoaded", function () {
+        startSteam();
+        startRain();
+        startStormSequence();
+        createThunderSound();
+
+        // Create initial steam particles
+        for (let i = 0; i < 15; i++) {
+          setTimeout(createSteamParticle, i * 80);
+        }
+
+        // Add some random wind bursts even before storm
+        setTimeout(() => {
+          windActive = true;
+          for (let i = 0; i < 5; i++) {
+            setTimeout(createWindLine, i * 200);
+          }
+          windActive = false;
+        }, 5000);
+      });
+
+      // Add realistic storm progression
+      function updateStormIntensity() {
+        if (!stormMode) return;
+
+        // Gradually increase rain intensity
+        let rainIntensity = 50;
+        const intensifyRain = setInterval(() => {
+          if (rainIntensity > 15) {
+            rainIntensity -= 2;
+            // Clear previous interval and create new one with updated intensity
+            setTimeout(() => {
+              for (let i = 0; i < 3; i++) {
+                setTimeout(createRaindrop, i * (rainIntensity / 3));
+              }
+            }, 0);
+          }
+        }, 1000);
+
+        // Stop intensifying after 30 seconds
+        setTimeout(() => {
+          clearInterval(intensifyRain);
+        }, 30000);
+      }
+
+      // Add this to the storm activation
+      setTimeout(() => {
+        if (stormMode) {
+          updateStormIntensity();
+        }
+      }, 19000);
+    </script>
+  </body>
+</html>

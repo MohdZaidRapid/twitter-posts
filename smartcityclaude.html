@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart City Ecosystem</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+        
+        #container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(30, 30, 30, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            min-width: 280px;
+        }
+        
+        .control-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 3px solid #00ff88;
+        }
+        
+        .control-section h4 {
+            margin: 0 0 10px 0;
+            color: #00ff88;
+            font-size: 14px;
+        }
+        
+        .control-group {
+            margin-bottom: 12px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #b0b0b0;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+            margin: 5px 0;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            border-radius: 50%;
+            cursor: pointer;
+            -webkit-appearance: none;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            margin: 3px;
+            transition: all 0.3s ease;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.active {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+        }
+        
+        #stats {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(30, 30, 30, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            min-width: 250px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #00ff88;
+        }
+        
+        #cityInfo {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(30, 30, 30, 0.95);
+            padding: 15px;
+            border-radius: 15px;
+            color: white;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 350px;
+            font-size: 13px;
+        }
+        
+        .upgrade-panel {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(30, 30, 30, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .upgrade-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid #ffa500;
+        }
+        
+        .weather-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            opacity: 0.7;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="controls">
+            <div class="control-section">
+                <h4>🌍 Environmental Controls</h4>
+                <div class="control-group">
+                    <label>Time of Day: <span id="timeDisplay">12:00</span></label>
+                    <input type="range" id="timeSlider" min="0" max="24" value="12" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label>Weather Intensity</label>
+                    <input type="range" id="weatherSlider" min="0" max="10" value="0" step="0.1">
+                </div>
+                <div class="control-group">
+                    <button id="rainBtn">🌧️ Rain</button>
+                    <button id="snowBtn">❄️ Snow</button>
+                    <button id="clearBtn">☀️ Clear</button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h4>⚡ Energy & Traffic</h4>
+                <div class="control-group">
+                    <label>Traffic Density</label>
+                    <input type="range" id="trafficSlider" min="0" max="10" value="5" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label>Energy Demand</label>
+                    <input type="range" id="energySlider" min="0" max="10" value="5" step="0.1">
+                </div>
+                <div class="control-group">
+                    <button id="pollutionBtn">🏭 Toggle Pollution</button>
+                    <button id="cleanEnergyBtn">🌱 Clean Energy</button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h4>🔍 View Controls</h4>
+                <div class="control-group">
+                    <button id="zoomInBtn">🏠 Zoom House</button>
+                    <button id="flowBtn">💧 Show Utilities</button>
+                    <button id="resetViewBtn">🌆 City View</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="stats">
+            <h3>🏙️ City Metrics</h3>
+            <div class="stat-item">
+                <span>Air Quality Index</span>
+                <span class="stat-value" id="airQuality">85</span>
+            </div>
+            <div class="stat-item">
+                <span>Energy Efficiency</span>
+                <span class="stat-value" id="energyEfficiency">72%</span>
+            </div>
+            <div class="stat-item">
+                <span>Traffic Flow</span>
+                <span class="stat-value" id="trafficFlow">Good</span>
+            </div>
+            <div class="stat-item">
+                <span>Water Usage</span>
+                <span class="stat-value" id="waterUsage">Normal</span>
+            </div>
+            <div class="stat-item">
+                <span>Population</span>
+                <span class="stat-value">125,000</span>
+            </div>
+        </div>
+
+        <div id="cityInfo">
+            <h4>🏢 Smart City Status</h4>
+            <p id="statusText">City systems operating normally. Solar panels generating clean energy, smart traffic lights optimizing flow.</p>
+        </div>
+
+        <div class="upgrade-panel">
+            <h4>🔧 Climate Upgrades</h4>
+            <div class="upgrade-item">
+                <button id="solarUpgrade">☀️ More Solar Panels</button>
+                <div>Increase renewable energy capacity</div>
+            </div>
+            <div class="upgrade-item">
+                <button id="drainageUpgrade">🌊 Better Drainage</button>
+                <div>Improve flood resistance</div>
+            </div>
+            <div class="upgrade-item">
+                <button id="greenUpgrade">🌳 Green Infrastructure</button>
+                <div>Add parks and green roofs</div>
+            </div>
+        </div>
+
+        <div id="weatherIndicator" class="weather-indicator"></div>
+    </div>
+
+    <script>
+        // Scene setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x87CEEB, 1);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.fog = new THREE.Fog(0x87CEEB, 100, 500);
+        document.getElementById('container').appendChild(renderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+        scene.add(ambientLight);
+
+        const sunlight = new THREE.DirectionalLight(0xffffff, 1.2);
+        sunlight.position.set(50, 100, 50);
+        sunlight.castShadow = true;
+        sunlight.shadow.mapSize.width = 4096;
+        sunlight.shadow.mapSize.height = 4096;
+        sunlight.shadow.camera.near = 0.5;
+        sunlight.shadow.camera.far = 500;
+        sunlight.shadow.camera.left = -100;
+        sunlight.shadow.camera.right = 100;
+        sunlight.shadow.camera.top = 100;
+        sunlight.shadow.camera.bottom = -100;
+        scene.add(sunlight);
+
+        // City state
+        let cityState = {
+            timeOfDay: 12,
+            weather: 'clear',
+            weatherIntensity: 0,
+            trafficDensity: 5,
+            energyDemand: 5,
+            pollutionActive: false,
+            cleanEnergyActive: true,
+            showUtilities: false,
+            zoomedIn: false,
+            upgrades: {
+                solar: 1,
+                drainage: 1,
+                green: 1
+            }
+        };
+
+        // City objects
+        const buildings = [];
+        const vehicles = [];
+        const utilities = [];
+        const particles = [];
+        const lights = [];
+
+        // Create ground
+        const groundGeometry = new THREE.PlaneGeometry(400, 400);
+        const groundMaterial = new THREE.MeshLambertMaterial({ color: 0x90EE90 });
+        const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // Create buildings
+        function createBuilding(x, z, height, type) {
+            const width = 8 + Math.random() * 6;
+            const depth = 8 + Math.random() * 6;
+            const geometry = new THREE.BoxGeometry(width, height, depth);
+            
+            let color;
+            switch(type) {
+                case 'residential': color = 0xffd700; break;
+                case 'commercial': color = 0x4169e1; break;
+                case 'industrial': color = 0x696969; break;
+                default: color = 0xddd;
+            }
+            
+            const material = new THREE.MeshLambertMaterial({ color: color });
+            const building = new THREE.Mesh(geometry, material);
+            
+            building.position.set(x, height / 2, z);
+            building.castShadow = true;
+            building.receiveShadow = true;
+            
+            building.userData = {
+                type: type,
+                energyUsage: Math.random() * 5 + 2,
+                waterUsage: Math.random() * 3 + 1,
+                lights: [],
+                solarPanels: []
+            };
+
+            // Add solar panels
+            if (type === 'residential' || type === 'commercial') {
+                const panelGeometry = new THREE.PlaneGeometry(width * 0.8, depth * 0.8);
+                const panelMaterial = new THREE.MeshLambertMaterial({ color: 0x000080 });
+                const panel = new THREE.Mesh(panelGeometry, panelMaterial);
+                panel.position.set(0, height / 2 + 0.1, 0);
+                panel.rotation.x = -Math.PI / 2;
+                building.add(panel);
+                building.userData.solarPanels.push(panel);
+            }
+
+            // Add windows/lights
+            for (let i = 0; i < Math.floor(height / 3); i++) {
+                const windowLight = new THREE.PointLight(0xffff80, 0, 20);
+                windowLight.position.set(
+                    (Math.random() - 0.5) * width * 0.8,
+                    -height / 2 + i * 3 + 2,
+                    width / 2 + 0.1
+                );
+                building.add(windowLight);
+                building.userData.lights.push(windowLight);
+            }
+
+            buildings.push(building);
+            scene.add(building);
+            return building;
+        }
+
+        // Create city grid
+        for (let x = -100; x <= 100; x += 25) {
+            for (let z = -100; z <= 100; z += 25) {
+                if (Math.random() > 0.3) {
+                    const height = 10 + Math.random() * 40;
+                    const types = ['residential', 'commercial', 'industrial'];
+                    const type = types[Math.floor(Math.random() * types.length)];
+                    createBuilding(x, z, height, type);
+                }
+            }
+        }
+
+        // Create roads
+        function createRoads() {
+            const roadMaterial = new THREE.MeshLambertMaterial({ color: 0x333333 });
+            
+            // Main roads
+            for (let x = -125; x <= 125; x += 25) {
+                const road = new THREE.Mesh(
+                    new THREE.PlaneGeometry(4, 250),
+                    roadMaterial
+                );
+                road.rotation.x = -Math.PI / 2;
+                road.position.set(x, 0.01, 0);
+                scene.add(road);
+            }
+            
+            for (let z = -125; z <= 125; z += 25) {
+                const road = new THREE.Mesh(
+                    new THREE.PlaneGeometry(250, 4),
+                    roadMaterial
+                );
+                road.rotation.x = -Math.PI / 2;
+                road.position.set(0, 0.01, z);
+                scene.add(road);
+            }
+        }
+        createRoads();
+
+        // Create vehicles
+        function createVehicle() {
+            const geometry = new THREE.BoxGeometry(2, 1, 4);
+            const colors = [0xff0000, 0x0000ff, 0x00ff00, 0xffff00, 0xff00ff];
+            const material = new THREE.MeshLambertMaterial({ 
+                color: colors[Math.floor(Math.random() * colors.length)] 
+            });
+            const vehicle = new THREE.Mesh(geometry, material);
+            
+            const roads = [-125, -100, -75, -50, -25, 0, 25, 50, 75, 100, 125];
+            const road = roads[Math.floor(Math.random() * roads.length)];
+            
+            vehicle.position.set(road, 0.5, -125);
+            vehicle.userData = {
+                speed: 0.5 + Math.random() * 1,
+                direction: new THREE.Vector3(0, 0, 1),
+                pollution: Math.random() * 2
+            };
+            
+            vehicles.push(vehicle);
+            scene.add(vehicle);
+        }
+
+        // Create initial vehicles
+        for (let i = 0; i < 20; i++) {
+            createVehicle();
+        }
+
+        // Weather particles
+        function createWeatherParticles(type, count) {
+            particles.forEach(p => scene.remove(p));
+            particles.length = 0;
+
+            for (let i = 0; i < count; i++) {
+                let geometry, material;
+                
+                if (type === 'rain') {
+                    geometry = new THREE.CylinderGeometry(0.02, 0.02, 2);
+                    material = new THREE.MeshBasicMaterial({ 
+                        color: 0x87ceeb, 
+                        transparent: true, 
+                        opacity: 0.6 
+                    });
+                } else if (type === 'snow') {
+                    geometry = new THREE.SphereGeometry(0.1, 4, 4);
+                    material = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                }
+                
+                if (geometry && material) {
+                    const particle = new THREE.Mesh(geometry, material);
+                    particle.position.set(
+                        (Math.random() - 0.5) * 300,
+                        50 + Math.random() * 50,
+                        (Math.random() - 0.5) * 300
+                    );
+                    particle.userData = {
+                        velocity: new THREE.Vector3(
+                            (Math.random() - 0.5) * 0.5,
+                            type === 'rain' ? -2 - Math.random() * 2 : -0.5 - Math.random() * 0.5,
+                            (Math.random() - 0.5) * 0.5
+                        )
+                    };
+                    particles.push(particle);
+                    scene.add(particle);
+                }
+            }
+        }
+
+        // Utility flow visualization
+        function createUtilityFlows() {
+            utilities.forEach(u => scene.remove(u));
+            utilities.length = 0;
+
+            buildings.forEach(building => {
+                // Water pipes
+                const waterGeometry = new THREE.CylinderGeometry(0.2, 0.2, 5);
+                const waterMaterial = new THREE.MeshBasicMaterial({ color: 0x0099ff });
+                const waterPipe = new THREE.Mesh(waterGeometry, waterMaterial);
+                waterPipe.position.copy(building.position);
+                waterPipe.position.y = 2.5;
+                waterPipe.visible = cityState.showUtilities;
+                utilities.push(waterPipe);
+                scene.add(waterPipe);
+
+                // Power lines
+                const powerGeometry = new THREE.CylinderGeometry(0.1, 0.1, 8);
+                const powerMaterial = new THREE.MeshBasicMaterial({ color: 0xffff00 });
+                const powerLine = new THREE.Mesh(powerGeometry, powerMaterial);
+                powerLine.position.copy(building.position);
+                powerLine.position.y = 4;
+                powerLine.position.x += 2;
+                powerLine.visible = cityState.showUtilities;
+                utilities.push(powerLine);
+                scene.add(powerLine);
+            });
+        }
+        createUtilityFlows();
+
+        // Camera setup
+        camera.position.set(0, 60, 120);
+        camera.lookAt(0, 0, 0);
+
+        let cameraTarget = new THREE.Vector3(0, 0, 0);
+        let cameraPosition = new THREE.Vector3(0, 60, 120);
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const time = Date.now() * 0.001;
+            
+            // Update lighting based on time of day
+            const sunAngle = (cityState.timeOfDay / 24) * Math.PI * 2 - Math.PI / 2;
+            const sunIntensity = Math.max(0.2, Math.sin(sunAngle));
+            sunlight.intensity = sunIntensity;
+            sunlight.position.x = Math.cos(sunAngle) * 100;
+            sunlight.position.y = Math.abs(Math.sin(sunAngle)) * 100 + 20;
+            
+            // Sky color based on time
+            let skyColor;
+            if (sunIntensity > 0.8) skyColor = 0x87CEEB; // Day
+            else if (sunIntensity > 0.3) skyColor = 0xff6347; // Sunset
+            else skyColor = 0x191970; // Night
+            
+            renderer.setClearColor(skyColor);
+            scene.fog.color.setHex(skyColor);
+
+            // Building lights based on time
+            buildings.forEach(building => {
+                building.userData.lights.forEach(light => {
+                    light.intensity = sunIntensity < 0.5 ? 1 : 0;
+                });
+            });
+
+            // Vehicle movement
+            vehicles.forEach((vehicle, index) => {
+                vehicle.position.add(vehicle.userData.direction.clone().multiplyScalar(vehicle.userData.speed * cityState.trafficDensity / 5));
+                
+                // Reset vehicles that go off-screen
+                if (vehicle.position.z > 125) {
+                    vehicle.position.z = -125;
+                }
+                
+                // Traffic congestion effects
+                if (cityState.trafficDensity > 7) {
+                    vehicle.userData.speed *= 0.5;
+                }
+            });
+
+            // Weather particle animation
+            particles.forEach(particle => {
+                particle.position.add(particle.userData.velocity);
+                
+                // Reset particles
+                if (particle.position.y < 0) {
+                    particle.position.y = 50 + Math.random() * 50;
+                    particle.position.x = (Math.random() - 0.5) * 300;
+                    particle.position.z = (Math.random() - 0.5) * 300;
+                }
+            });
+
+            // Update city metrics
+            updateCityMetrics();
+            
+            // Camera movement
+            camera.position.lerp(cameraPosition, 0.02);
+            camera.lookAt(cameraTarget);
+            
+            renderer.render(scene, camera);
+        }
+
+        function updateCityMetrics() {
+            // Air quality calculation
+            let airQuality = 100;
+            if (cityState.pollutionActive) airQuality -= 30;
+            if (cityState.trafficDensity > 7) airQuality -= cityState.trafficDensity * 3;
+            if (cityState.cleanEnergyActive) airQuality += 10;
+            airQuality = Math.max(0, Math.min(100, airQuality));
+            
+            // Energy efficiency
+            let energyEff = 80;
+            if (cityState.cleanEnergyActive) energyEff += 15;
+            if (cityState.energyDemand > 7) energyEff -= 20;
+            energyEff += cityState.upgrades.solar * 5;
+            energyEff = Math.max(0, Math.min(100, energyEff));
+            
+            // Traffic flow
+            let trafficStatus = 'Excellent';
+            if (cityState.trafficDensity > 8) trafficStatus = 'Heavy';
+            else if (cityState.trafficDensity > 6) trafficStatus = 'Moderate';
+            else if (cityState.trafficDensity > 3) trafficStatus = 'Good';
+            
+            // Water usage
+            let waterStatus = 'Low';
+            if (cityState.weather === 'rain') waterStatus = 'Abundant';
+            else if (cityState.energyDemand > 7) waterStatus = 'High';
+            else waterStatus = 'Normal';
+            
+            // Update UI
+            document.getElementById('airQuality').textContent = Math.round(airQuality);
+            document.getElementById('energyEfficiency').textContent = Math.round(energyEff) + '%';
+            document.getElementById('trafficFlow').textContent = trafficStatus;
+            document.getElementById('waterUsage').textContent = waterStatus;
+            
+            // Update status text
+            let statusText = '';
+            if (cityState.weather === 'rain') {
+                statusText = 'Rain detected! Drainage systems activated, solar efficiency reduced, water reserves increasing.';
+            } else if (cityState.weather === 'snow') {
+                statusText = 'Snow conditions! Heating demand increased, transportation slowed, snow removal activated.';
+            } else if (cityState.pollutionActive) {
+                statusText = 'High pollution levels detected! Air quality declining, health alerts issued.';
+            } else if (cityState.cleanEnergyActive) {
+                statusText = 'Clean energy systems optimal! Solar panels generating power, emissions reduced.';
+            } else {
+                statusText = 'City systems operating normally. Monitoring traffic, energy, and environmental conditions.';
+            }
+            
+            document.getElementById('statusText').textContent = statusText;
+        }
+
+        // Event listeners
+        document.getElementById('timeSlider').addEventListener('input', (e) => {
+            cityState.timeOfDay = parseFloat(e.target.value);
+            const hours = Math.floor(cityState.timeOfDay);
+            const minutes = Math.floor((cityState.timeOfDay - hours) * 60);
+            document.getElementById('timeDisplay').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+        });
+
+        document.getElementById('weatherSlider').addEventListener('input', (e) => {
+            cityState.weatherIntensity = parseFloat(e.target.value);
+            if (cityState.weather !== 'clear') {
+                createWeatherParticles(cityState.weather, cityState.weatherIntensity * 50);
+            }
+        });
+
+        document.getElementById('trafficSlider').addEventListener('input', (e) => {
+            cityState.trafficDensity = parseFloat(e.target.value);
+        });
+
+        document.getElementById('energySlider').addEventListener('input', (e) => {
+            cityState.energyDemand = parseFloat(e.target.value);
+        });
+
+        document.getElementById('rainBtn').addEventListener('click', () => {
+            cityState.weather = 'rain';
+            createWeatherParticles('rain', cityState.weatherIntensity * 50);
+            document.getElementById('weatherIndicator').textContent = '🌧️';
+        });
+
+        document.getElementById('snowBtn').addEventListener('click', () => {
+            cityState.weather = 'snow';
+            createWeatherParticles('snow', cityState.weatherIntensity * 30);
+            document.getElementById('weatherIndicator').textContent = '❄️';
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            cityState.weather = 'clear';
+            particles.forEach(p => scene.remove(p));
+            particles.length = 0;
+            document.getElementById('weatherIndicator').textContent = '';
+        });
+
+        document.getElementById('pollutionBtn').addEventListener('click', () => {
+            cityState.pollutionActive = !cityState.pollutionActive;
+            document.getElementById('pollutionBtn').classList.toggle('active');
+            
+            // Visual pollution effect
+            if (cityState.pollutionActive) {
+                scene.fog.near = 50;
+                scene.fog.far = 200;
+            } else {
+                scene.fog.near = 100;
+                scene.fog.far = 500;
+            }
+        });
+
+        document.getElementById('cleanEnergyBtn').addEventListener('click', () => {
+            cityState.cleanEnergyActive = !cityState.cleanEnergyActive;
+            document.getElementById('cleanEnergyBtn').classList.toggle('active');
+            
+            // Toggle solar panel visibility
+            buildings.forEach(building => {
+                building.userData.solarPanels.forEach(panel => {
+                    panel.visible = cityState.cleanEnergyActive;
+                });
+            });
+        });
+
+        document.getElementById('zoomInBtn').addEventListener('click', () => {
+            if (!cityState.zoomedIn) {
+                const randomBuilding = buildings[Math.floor(Math.random() * buildings.length)];
+                cameraTarget.copy(randomBuilding.position);
+                cameraPosition.set(
+                    randomBuilding.position.x + 15,
+                    randomBuilding.position.y + 10,
+                    randomBuilding.position.z + 15
+                );
+                cityState.zoomedIn = true;
+            }
+        });
+
+        document.getElementById('flowBtn').addEventListener('click', () => {
+            cityState.showUtilities = !cityState.showUtilities;
+            utilities.forEach(utility => {
+                utility.visible = cityState.showUtilities;
+            });
+        });
+
+        document.getElementById('resetViewBtn').addEventListener('click', () => {
+            cameraTarget.set(0, 0, 0);
+            cameraPosition.set(0, 60, 120);
+            cityState.zoomedIn = false;
+        });
+
+        // Upgrade buttons
+        document.getElementById('solarUpgrade').addEventListener('click', () => {
+            cityState.upgrades.solar++;
+            // Add more solar panels
+            buildings.forEach(building => {
+                if (building.userData.type === 'residential' || building.userData.type === 'commercial') {
+                    if (cityState.upgrades.solar > building.userData.solarPanels.length) {
+                        const panelGeometry = new THREE.PlaneGeometry(4, 4);
+                        const panelMaterial = new THREE.MeshLambertMaterial({ color: 0x000080 });
+                        const panel = new THREE.Mesh(panelGeometry, panelMaterial);
+                        panel.position.set(
+                            (Math.random() - 0.5) * 6,
+                            building.geometry.parameters.height / 2 + 0.2,
+                            (Math.random() - 0.5) * 6
+                        );
+                        panel.rotation.x = -Math.PI / 2;
+                        building.add(panel);
+                        building.userData.solarPanels.push(panel);
+                    }
+                }
+            });
+        });
+
+        document.getElementById('drainageUpgrade').addEventListener('click', () => {
+            cityState.upgrades.drainage++;
+            // Add drainage visualization
+            const drainageGeometry = new THREE.RingGeometry(1, 2, 8);
+            const drainageMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x0099ff, 
+                transparent: true, 
+                opacity: 0.5 
+            });
+            
+            for (let i = 0; i < 5; i++) {
+                const drain = new THREE.Mesh(drainageGeometry, drainageMaterial);
+                drain.position.set(
+                    (Math.random() - 0.5) * 200,
+                    0.02,
+                    (Math.random() - 0.5) * 200
+                );
+                drain.rotation.x = -Math.PI / 2;
+                scene.add(drain);
+                utilities.push(drain);
+            }
+        });
+
+        document.getElementById('greenUpgrade').addEventListener('click', () => {
+            cityState.upgrades.green++;
+            // Add trees and green spaces
+            for (let i = 0; i < 10; i++) {
+                // Tree trunk
+                const trunkGeometry = new THREE.CylinderGeometry(0.5, 0.7, 8);
+                const trunkMaterial = new THREE.MeshLambertMaterial({ color: 0x8B4513 });
+                const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+                
+                // Tree crown
+                const crownGeometry = new THREE.SphereGeometry(4, 8, 8);
+                const crownMaterial = new THREE.MeshLambertMaterial({ color: 0x228B22 });
+                const crown = new THREE.Mesh(crownGeometry, crownMaterial);
+                crown.position.y = 6;
+                trunk.add(crown);
+                
+                trunk.position.set(
+                    (Math.random() - 0.5) * 180,
+                    4,
+                    (Math.random() - 0.5) * 180
+                );
+                
+                scene.add(trunk);
+            }
+            
+            // Update ground color to be greener
+            ground.material.color.setHex(0x32CD32);
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Mouse controls for camera
+        let mouseDown = false;
+        let mouseX = 0;
+        let mouseY = 0;
+
+        document.addEventListener('mousedown', (event) => {
+            mouseDown = true;
+            mouseX = event.clientX;
+            mouseY = event.clientY;
+        });
+
+        document.addEventListener('mouseup', () => {
+            mouseDown = false;
+        });
+
+        document.addEventListener('mousemove', (event) => {
+            if (!mouseDown) return;
+            
+            const deltaX = event.clientX - mouseX;
+            const deltaY = event.clientY - mouseY;
+            
+            if (!cityState.zoomedIn) {
+                const spherical = new THREE.Spherical();
+                spherical.setFromVector3(cameraPosition.clone().sub(cameraTarget));
+                spherical.theta -= deltaX * 0.01;
+                spherical.phi += deltaY * 0.01;
+                spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi));
+                
+                cameraPosition.setFromSpherical(spherical).add(cameraTarget);
+            }
+            
+            mouseX = event.clientX;
+            mouseY = event.clientY;
+        });
+
+        // Zoom controls
+        document.addEventListener('wheel', (event) => {
+            const zoomSpeed = 2;
+            if (event.deltaY > 0) {
+                cameraPosition.multiplyScalar(1.1);
+            } else {
+                cameraPosition.multiplyScalar(0.9);
+            }
+        });
+
+        // Advanced weather effects
+        function createAdvancedWeatherEffects() {
+            if (cityState.weather === 'rain' && cityState.weatherIntensity > 5) {
+                // Add puddles
+                for (let i = 0; i < 20; i++) {
+                    const puddleGeometry = new THREE.CircleGeometry(2 + Math.random() * 3, 16);
+                    const puddleMaterial = new THREE.MeshLambertMaterial({ 
+                        color: 0x4682B4, 
+                        transparent: true, 
+                        opacity: 0.6 
+                    });
+                    const puddle = new THREE.Mesh(puddleGeometry, puddleMaterial);
+                    puddle.position.set(
+                        (Math.random() - 0.5) * 200,
+                        0.01,
+                        (Math.random() - 0.5) * 200
+                    );
+                    puddle.rotation.x = -Math.PI / 2;
+                    scene.add(puddle);
+                    utilities.push(puddle);
+                }
+                
+                // Drainage flow animation
+                if (cityState.upgrades.drainage > 1) {
+                    document.getElementById('statusText').textContent = 
+                        'Heavy rain! Advanced drainage systems preventing flooding. Water being redirected efficiently.';
+                } else {
+                    document.getElementById('statusText').textContent = 
+                        'Heavy rain causing flooding! Consider upgrading drainage infrastructure.';
+                }
+            }
+        }
+
+        // Energy grid visualization
+        function updateEnergyGrid() {
+            if (cityState.showUtilities) {
+                buildings.forEach((building, index) => {
+                    const energyLevel = building.userData.energyUsage * cityState.energyDemand / 10;
+                    const efficiency = cityState.cleanEnergyActive ? 0.8 : 0.5;
+                    
+                    // Visual indicator of energy consumption
+                    building.userData.lights.forEach(light => {
+                        if (cityState.timeOfDay < 6 || cityState.timeOfDay > 18) {
+                            light.intensity = energyLevel * efficiency;
+                            light.color.setHex(cityState.cleanEnergyActive ? 0xffffff : 0xff6600);
+                        }
+                    });
+                });
+            }
+        }
+
+        // Traffic light system
+        function createTrafficLights() {
+            const intersections = [
+                [-50, -50], [-50, 0], [-50, 50],
+                [0, -50], [0, 0], [0, 50],
+                [50, -50], [50, 0], [50, 50]
+            ];
+            
+            intersections.forEach(([x, z]) => {
+                const poleGeometry = new THREE.CylinderGeometry(0.2, 0.2, 8);
+                const poleMaterial = new THREE.MeshLambertMaterial({ color: 0x555555 });
+                const pole = new THREE.Mesh(poleGeometry, poleMaterial);
+                pole.position.set(x, 4, z);
+                scene.add(pole);
+                
+                // Traffic light colors
+                const colors = [0xff0000, 0xffff00, 0x00ff00]; // Red, Yellow, Green
+                colors.forEach((color, i) => {
+                    const lightGeometry = new THREE.SphereGeometry(0.3, 8, 8);
+                    const lightMaterial = new THREE.MeshBasicMaterial({ color: color });
+                    const light = new THREE.Mesh(lightGeometry, lightMaterial);
+                    light.position.set(0, 2 - i * 0.8, 1);
+                    pole.add(light);
+                    
+                    // Smart traffic control
+                    if (cityState.trafficDensity > 6) {
+                        light.material.opacity = i === 0 ? 1 : 0.3; // Red for heavy traffic
+                    } else {
+                        light.material.opacity = i === 2 ? 1 : 0.3; // Green for light traffic
+                    }
+                });
+            });
+        }
+        createTrafficLights();
+
+        // Smart city notifications
+        function showSmartCityNotifications() {
+            const notifications = [];
+            
+            if (cityState.weather === 'rain' && cityState.weatherIntensity > 7) {
+                notifications.push('🌊 Flood warning issued - drainage systems at capacity');
+            }
+            
+            if (cityState.trafficDensity > 8) {
+                notifications.push('🚦 Traffic congestion detected - rerouting suggested');
+            }
+            
+            if (cityState.energyDemand > 8 && !cityState.cleanEnergyActive) {
+                notifications.push('⚡ High energy demand - consider renewable sources');
+            }
+            
+            if (cityState.upgrades.solar > 3) {
+                notifications.push('☀️ Solar capacity excellent - 80% renewable energy achieved');
+            }
+            
+            // Update city info with notifications
+            if (notifications.length > 0) {
+                document.getElementById('statusText').textContent = notifications[0];
+            }
+        }
+
+        // Enhanced animation loop with smart city features
+        const originalAnimate = animate;
+        animate = function() {
+            originalAnimate();
+            updateEnergyGrid();
+            createAdvancedWeatherEffects();
+            showSmartCityNotifications();
+        };
+
+        // Initialize
+        animate();

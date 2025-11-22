@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gully Danda Animation</title>
+    <style>
+      body {
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: linear-gradient(
+          to bottom,
+          #ffeb99,
+          #f7c05a
+        ); /* Summer sky */
+        overflow: hidden;
+      }
+      canvas {
+        border: 2px solid #333;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <script>
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      // Ground and environment
+      function drawGround() {
+        // Sky gradient
+        const skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        skyGradient.addColorStop(0, "#ffeb99");
+        skyGradient.addColorStop(1, "#87ceeb");
+        ctx.fillStyle = skyGradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Green field
+        ctx.fillStyle = "#4caf50";
+        ctx.fillRect(0, canvas.height * 0.4, canvas.width, canvas.height * 0.6);
+
+        // Dirt patch
+        ctx.fillStyle = "#8b5a2b";
+        ctx.beginPath();
+        ctx.ellipse(
+          canvas.width / 2,
+          canvas.height * 0.6,
+          150,
+          50,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+
+      // Grass for wind effect
+      const grassBlades = [];
+      function initGrass() {
+        for (let i = 0; i < 100; i++) {
+          grassBlades.push({
+            x: Math.random() * canvas.width,
+            y: canvas.height * 0.4 + Math.random() * canvas.height * 0.6,
+            height: 20 + Math.random() * 30,
+            sway: 0,
+            swaySpeed: 0.02 + Math.random() * 0.03,
+          });
+        }
+      }
+
+      function drawGrass(time) {
+        ctx.strokeStyle = "#2e7d32";
+        ctx.lineWidth = 2;
+        grassBlades.forEach((blade) => {
+          ctx.beginPath();
+          ctx.moveTo(blade.x, blade.y);
+          // Wind sway using sine wave
+          blade.sway = Math.sin(time * blade.swaySpeed) * 10;
+          ctx.lineTo(blade.x + blade.sway, blade.y - blade.height);
+          ctx.stroke();
+        });
+      }
+
+      // Player (stick figure)
+      let swingAngle = 0;
+      let swingSpeed = 0.1;
+      let isSwinging = false;
+      function drawPlayer() {
+        ctx.save();
+        ctx.translate(canvas.width / 2 - 50, canvas.height * 0.6);
+
+        // Body
+        ctx.fillStyle = "#f4a261";
+        ctx.fillRect(-10, -50, 20, 50); // Torso
+        ctx.beginPath();
+        ctx.arc(0, -60, 10, 0, Math.PI * 2); // Head
+        ctx.fill();
+
+        // Legs
+        ctx.beginPath();
+        ctx.moveTo(-10, 0);
+        ctx.lineTo(-15, 50);
+        ctx.moveTo(10, 0);
+        ctx.lineTo(15, 50);
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Arms with gulla (stick)
+        ctx.save();
+        ctx.translate(10, -40);
+        ctx.rotate(swingAngle);
+        ctx.fillStyle = "#8b4513";
+        ctx.fillRect(0, -5, 50, 10); // Gulla
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // Danda (small stick)
+      let danda = {
+        x: canvas.width / 2,
+        y: canvas.height * 0.6,
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        spinning: false,
+      };
+
+      function drawDanda() {
+        ctx.save();
+        ctx.translate(danda.x, danda.y);
+        ctx.rotate(danda.angle);
+        ctx.fillStyle = "#a0522d";
+        ctx.fillRect(-20, -3, 40, 6);
+        ctx.restore();
+      }
+
+      // Dust particles for wind and hit effect
+      const particles = [];
+      function createDust(x, y) {
+        for (let i = 0; i < 10; i++) {
+          particles.push({
+            x: x,
+            y: y,
+            vx: (Math.random() - 0.5) * 5,
+            vy: (Math.random() - 0.5) * 3 - 2,
+            alpha: 1,
+            size: 2 + Math.random() * 3,
+          });
+        }
+      }
+
+      function drawParticles() {
+        ctx.fillStyle = "rgba(139, 90, 43, 0.5)";
+        particles.forEach((p, i) => {
+          ctx.globalAlpha = p.alpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.02;
+          if (p.alpha <= 0) particles.splice(i, 1);
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      // Heat haze effect
+      function drawHeatHaze(time) {
+        ctx.fillStyle = "rgba(255, 245, 200, 0.1)";
+        for (let x = 0; x < canvas.width; x += 20) {
+          ctx.fillRect(
+            x + Math.sin(time * 0.01 + x * 0.02) * 5,
+            0,
+            10,
+            canvas.height
+          );
+        }
+      }
+
+      // Animation loop
+      let lastTime = 0;
+      function animate(time) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw environment
+        drawGround();
+        drawGrass(time / 1000);
+        drawHeatHaze(time / 1000);
+
+        // Update and draw player
+        if (isSwinging) {
+          swingAngle += swingSpeed;
+          if (swingAngle > Math.PI / 3) {
+            isSwinging = false;
+            // Hit danda
+            danda.vx = 10;
+            danda.vy = -8;
+            danda.spinning = true;
+            createDust(danda.x, danda.y);
+          }
+        } else {
+          swingAngle = Math.max(0, swingAngle - 0.05);
+        }
+        drawPlayer();
+
+        // Update and draw danda
+        if (danda.spinning) {
+          danda.x += danda.vx;
+          danda.y += danda.vy;
+          danda.vy += 0.3; // Gravity
+          danda.angle += 0.2; // Spin
+          if (danda.y > canvas.height * 0.8) {
+            danda.y = canvas.height * 0.8;
+            danda.vy = -danda.vy * 0.6; // Bounce
+            danda.vx *= 0.8;
+            createDust(danda.x, danda.y);
+          }
+          if (Math.abs(danda.vx) < 0.1) danda.spinning = false;
+        }
+        drawDanda();
+
+        // Draw particles
+        drawParticles();
+
+        // Sun
+        ctx.fillStyle = "#ff4500";
+        ctx.beginPath();
+        ctx.arc(canvas.width - 100, 100, 50, 0, Math.PI * 2);
+        ctx.fill();
+
+        requestAnimationFrame(animate);
+      }
+
+      // Initialize
+      initGrass();
+      requestAnimationFrame(animate);
+
+      // Trigger swing on click
+      canvas.addEventListener("click", () => {
+        if (!isSwinging && !danda.spinning) {
+          isSwinging = true;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Windy Day Playground</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #87ceeb 0%,
+          #98d8e8 50%,
+          #87ceeb 100%
+        );
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Clouds moving across the sky */
+      .cloud {
+        position: absolute;
+        background: white;
+        border-radius: 50px;
+        opacity: 0.8;
+        animation: float 20s infinite linear;
+      }
+
+      .cloud:before {
+        content: "";
+        position: absolute;
+        background: white;
+        border-radius: 50px;
+      }
+
+      .cloud1 {
+        width: 80px;
+        height: 40px;
+        top: 10%;
+        animation-duration: 25s;
+      }
+
+      .cloud1:before {
+        width: 50px;
+        height: 40px;
+        top: -20px;
+        left: 20px;
+      }
+
+      .cloud2 {
+        width: 60px;
+        height: 30px;
+        top: 20%;
+        animation-duration: 30s;
+        animation-delay: -10s;
+      }
+
+      .cloud2:before {
+        width: 40px;
+        height: 30px;
+        top: -15px;
+        left: 15px;
+      }
+
+      @keyframes float {
+        0% {
+          left: -100px;
+        }
+        100% {
+          left: calc(100vw + 100px);
+        }
+      }
+
+      /* Ground */
+      .ground {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 40%;
+        background: linear-gradient(to bottom, #90ee90 0%, #228b22 100%);
+      }
+
+      /* Trees */
+      .tree {
+        position: absolute;
+        bottom: 40%;
+      }
+
+      .tree-trunk {
+        width: 20px;
+        height: 80px;
+        background: #8b4513;
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .tree-crown {
+        width: 100px;
+        height: 120px;
+        background: #228b22;
+        border-radius: 50%;
+        position: absolute;
+        bottom: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        transform-origin: center bottom;
+        animation: treeSwing 2s ease-in-out infinite alternate;
+      }
+
+      @keyframes treeSwing {
+        0% {
+          transform: translateX(-50%) rotate(-8deg);
+        }
+        100% {
+          transform: translateX(-50%) rotate(8deg);
+        }
+      }
+
+      .tree1 {
+        left: 15%;
+        animation-delay: 0s;
+      }
+
+      .tree2 {
+        left: 75%;
+        animation-delay: -0.5s;
+      }
+
+      .tree2 .tree-crown {
+        animation-delay: -0.5s;
+      }
+
+      /* Grass */
+      .grass {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 100px;
+      }
+
+      .grass-blade {
+        position: absolute;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(to top, #228b22, #90ee90);
+        border-radius: 2px;
+        transform-origin: bottom center;
+        animation: grassSway 1.5s ease-in-out infinite alternate;
+      }
+
+      @keyframes grassSway {
+        0% {
+          transform: rotate(-15deg);
+        }
+        100% {
+          transform: rotate(15deg);
+        }
+      }
+
+      /* Children */
+      .child {
+        position: absolute;
+        bottom: 40%;
+      }
+
+      .child-body {
+        width: 30px;
+        height: 50px;
+        background: #ff69b4;
+        border-radius: 15px;
+        position: relative;
+        animation: childMove 3s ease-in-out infinite;
+      }
+
+      .child-head {
+        width: 25px;
+        height: 25px;
+        background: #fdbcb4;
+        border-radius: 50%;
+        position: absolute;
+        top: -20px;
+        left: 2.5px;
+      }
+
+      .child-hair {
+        width: 30px;
+        height: 15px;
+        background: #8b4513;
+        border-radius: 15px 15px 0 0;
+        position: absolute;
+        top: -8px;
+        left: -2.5px;
+      }
+
+      .child-arm {
+        width: 20px;
+        height: 8px;
+        background: #fdbcb4;
+        border-radius: 4px;
+        position: absolute;
+        top: 10px;
+        animation: armWave 2s ease-in-out infinite;
+      }
+
+      .child-arm.left {
+        left: -15px;
+        transform-origin: right center;
+      }
+
+      .child-arm.right {
+        right: -15px;
+        transform-origin: left center;
+        animation-delay: -1s;
+      }
+
+      @keyframes armWave {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(-30deg);
+        }
+      }
+
+      .child-leg {
+        width: 8px;
+        height: 30px;
+        background: #4169e1;
+        border-radius: 4px;
+        position: absolute;
+        bottom: -30px;
+        animation: legKick 2s ease-in-out infinite;
+      }
+
+      .child-leg.left {
+        left: 8px;
+      }
+
+      .child-leg.right {
+        right: 8px;
+        animation-delay: -1s;
+      }
+
+      @keyframes legKick {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(20deg);
+        }
+      }
+
+      .child1 {
+        left: 30%;
+        animation-delay: 0s;
+      }
+
+      .child2 {
+        left: 60%;
+        animation-delay: -1.5s;
+      }
+
+      .child2 .child-body {
+        background: #87ceeb;
+      }
+
+      .child2 .child-hair {
+        background: #ffd700;
+      }
+
+      @keyframes childMove {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        25% {
+          transform: translateY(-10px) rotate(-2deg);
+        }
+        50% {
+          transform: translateY(-5px) rotate(0deg);
+        }
+        75% {
+          transform: translateY(-15px) rotate(2deg);
+        }
+      }
+
+      /* Wind lines for visual effect */
+      .wind-line {
+        position: absolute;
+        width: 40px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 1px;
+        animation: windFlow 1s linear infinite;
+      }
+
+      @keyframes windFlow {
+        0% {
+          left: -50px;
+          opacity: 0;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          left: calc(100vw + 50px);
+          opacity: 0;
+        }
+      }
+
+      /* Wind intensity control */
+      .wind-controls {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 100;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .wind-slider {
+        width: 150px;
+        margin: 10px 0;
+      }
+
+      /* Strong wind effects */
+      .strong-wind .tree-crown {
+        animation-duration: 0.8s;
+      }
+
+      .strong-wind .grass-blade {
+        animation-duration: 0.5s;
+      }
+
+      .strong-wind .child-body {
+        animation-duration: 1.5s;
+      }
+
+      .strong-wind .child-hair {
+        animation: hairBlow 1s ease-in-out infinite alternate;
+      }
+
+      @keyframes hairBlow {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(15deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sky with clouds -->
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+
+    <!-- Wind lines -->
+    <div class="wind-line" style="top: 15%; animation-delay: 0s"></div>
+    <div class="wind-line" style="top: 25%; animation-delay: -0.3s"></div>
+    <div class="wind-line" style="top: 35%; animation-delay: -0.6s"></div>
+    <div class="wind-line" style="top: 45%; animation-delay: -0.9s"></div>
+
+    <!-- Wind controls -->
+    <div class="wind-controls">
+      <label
+        for="windIntensity"
+        style="font-family: Arial, sans-serif; font-weight: bold; color: #333"
+        >Wind Intensity:</label
+      >
+      <input
+        type="range"
+        id="windIntensity"
+        class="wind-slider"
+        min="1"
+        max="3"
+        value="2"
+        step="1"
+      />
+      <div
+        id="windLevel"
+        style="font-family: Arial, sans-serif; color: #666; margin-top: 5px"
+      >
+        Medium Wind
+      </div>
+    </div>
+
+    <!-- Trees -->
+    <div class="tree tree1">
+      <div class="tree-trunk"></div>
+      <div class="tree-crown"></div>
+    </div>
+    <div class="tree tree2">
+      <div class="tree-trunk"></div>
+      <div class="tree-crown"></div>
+    </div>
+
+    <!-- Children playing -->
+    <div class="child child1">
+      <div class="child-body">
+        <div class="child-head">
+          <div class="child-hair"></div>
+        </div>
+        <div class="child-arm left"></div>
+        <div class="child-arm right"></div>
+        <div class="child-leg left"></div>
+        <div class="child-leg right"></div>
+      </div>
+    </div>
+    <div class="child child2">
+      <div class="child-body">
+        <div class="child-head">
+          <div class="child-hair"></div>
+        </div>
+        <div class="child-arm left"></div>
+        <div class="child-arm right"></div>
+        <div class="child-leg left"></div>
+        <div class="child-leg right"></div>
+      </div>
+    </div>
+
+    <!-- Ground -->
+    <div class="ground"></div>
+
+    <!-- Grass -->
+    <div class="grass" id="grass"></div>
+
+    <script>
+      // Create grass blades
+      function createGrass() {
+        const grass = document.getElementById("grass");
+        const numBlades = 100;
+
+        for (let i = 0; i < numBlades; i++) {
+          const blade = document.createElement("div");
+          blade.className = "grass-blade";
+          blade.style.left = Math.random() * 100 + "%";
+          blade.style.height = 20 + Math.random() * 40 + "px";
+          blade.style.animationDelay = Math.random() * 2 + "s";
+          grass.appendChild(blade);
+        }
+      }
+
+      // Wind intensity control
+      function adjustWindIntensity() {
+        const slider = document.getElementById("windIntensity");
+        const windLevel = document.getElementById("windLevel");
+        const body = document.body;
+
+        slider.addEventListener("input", function () {
+          const intensity = this.value;
+          body.className = "";
+
+          switch (intensity) {
+            case "1":
+              windLevel.textContent = "Light Breeze";
+              // Slower animations
+              document.documentElement.style.setProperty(
+                "--tree-duration",
+                "3s"
+              );
+              document.documentElement.style.setProperty(
+                "--grass-duration",
+                "2.5s"
+              );
+              break;
+            case "2":
+              windLevel.textContent = "Medium Wind";
+              // Default animations
+              document.documentElement.style.setProperty(
+                "--tree-duration",
+                "2s"
+              );
+              document.documentElement.style.setProperty(
+                "--grass-duration",
+                "1.5s"
+              );
+              break;
+            case "3":
+              windLevel.textContent = "Strong Wind";
+              body.classList.add("strong-wind");
+              document.documentElement.style.setProperty(
+                "--tree-duration",
+                "0.8s"
+              );
+              document.documentElement.style.setProperty(
+                "--grass-duration",
+                "0.5s"
+              );
+              break;
+          }
+        });
+      }
+
+      // Add more wind lines dynamically
+      function createWindLines() {
+        const numLines = 8;
+        for (let i = 0; i < numLines; i++) {
+          const line = document.createElement("div");
+          line.className = "wind-line";
+          line.style.top = 10 + Math.random() * 60 + "%";
+          line.style.animationDelay = Math.random() * 2 + "s";
+          line.style.width = 30 + Math.random() * 30 + "px";
+          document.body.appendChild(line);
+        }
+      }
+
+      // Initialize everything
+      createGrass();
+      adjustWindIntensity();
+      createWindLines();
+
+      // Add some random movement to children
+      setInterval(() => {
+        const children = document.querySelectorAll(".child");
+        children.forEach((child) => {
+          if (Math.random() > 0.7) {
+            child.style.transform = `translateX(${Math.random() * 20 - 10}px)`;
+            setTimeout(() => {
+              child.style.transform = "translateX(0)";
+            }, 1000);
+          }
+        });
+      }, 3000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Rainy Day with Paper Boats</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        overflow: hidden;
+        height: 100vh;
+        background: linear-gradient(to top, #555, #888);
+        position: relative;
+        font-family: sans-serif;
+      }
+
+      .rain {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .drop {
+        position: absolute;
+        width: 2px;
+        height: 20px;
+        background: rgba(255, 255, 255, 0.4);
+        animation: fall linear infinite;
+      }
+
+      @keyframes fall {
+        to {
+          transform: translateY(100vh);
+        }
+      }
+
+      .puddle {
+        position: absolute;
+        bottom: 10px;
+        width: 100%;
+        height: 80px;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(150, 200, 255, 0.6),
+          transparent 70%
+        );
+        animation: ripple 3s infinite ease-in-out;
+      }
+
+      @keyframes ripple {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.6;
+        }
+        50% {
+          transform: scale(1.05);
+          opacity: 1;
+        }
+      }
+
+      .boat {
+        position: absolute;
+        bottom: 20px;
+        width: 40px;
+        height: 20px;
+        background: white;
+        clip-path: polygon(0 100%, 50% 0%, 100% 100%);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        animation: floatBoat 12s linear infinite;
+      }
+
+      .boat:nth-child(2) {
+        left: 60%;
+        animation-delay: 5s;
+        background: #f5f5f5;
+      }
+
+      @keyframes floatBoat {
+        0% {
+          left: -10%;
+          transform: rotate(2deg);
+        }
+        50% {
+          transform: rotate(-2deg);
+        }
+        100% {
+          left: 110%;
+          transform: rotate(2deg);
+        }
+      }
+
+      .message {
+        position: absolute;
+        top: 20px;
+        width: 100%;
+        text-align: center;
+        color: white;
+        font-size: 2rem;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="message">🌧️ Childhood Rainy Days with Paper Boats</div>
+
+    <div class="puddle"></div>
+    <div class="boat" style="left: 10%; animation-delay: 0s"></div>
+    <div class="boat"></div>
+
+    <div class="rain" id="rain"></div>
+
+    <script>
+      // Create raindrops
+      const rainContainer = document.getElementById("rain");
+
+      for (let i = 0; i < 100; i++) {
+        const drop = document.createElement("div");
+        drop.classList.add("drop");
+        drop.style.left = `${Math.random() * 100}%`;
+        drop.style.animationDuration = `${0.5 + Math.random()}s`;
+        drop.style.animationDelay = `${Math.random() * 2}s`;
+        rainContainer.appendChild(drop);
+      }
+    </script>
+  </body>
+</html>

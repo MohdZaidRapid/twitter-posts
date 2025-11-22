@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gully Cricket - Last Ball, Last Wicket</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #ffb347 0%,
+          #ffcc5c 50%,
+          #ffb347 100%
+        );
+        overflow: hidden;
+        position: relative;
+        font-family: "Arial", sans-serif;
+      }
+
+      /* Street background */
+      .street {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 60%;
+        background: linear-gradient(to bottom, #696969 0%, #2f4f4f 100%);
+      }
+
+      /* Street markings */
+      .street-line {
+        position: absolute;
+        bottom: 30%;
+        width: 100%;
+        height: 4px;
+        background: repeating-linear-gradient(
+          to right,
+          white 0px,
+          white 20px,
+          transparent 20px,
+          transparent 40px
+        );
+      }
+
+      /* Buildings in background */
+      .building {
+        position: absolute;
+        bottom: 60%;
+        background: #8b4513;
+      }
+
+      .building1 {
+        left: 0;
+        width: 25%;
+        height: 25%;
+        background: linear-gradient(to bottom, #cd853f, #8b4513);
+      }
+
+      .building2 {
+        left: 25%;
+        width: 30%;
+        height: 30%;
+        background: linear-gradient(to bottom, #d2691e, #a0522d);
+      }
+
+      .building3 {
+        right: 0;
+        width: 35%;
+        height: 20%;
+        background: linear-gradient(to bottom, #f4a460, #cd853f);
+      }
+
+      /* Windows on buildings */
+      .window {
+        position: absolute;
+        background: #ffd700;
+        border: 1px solid #8b4513;
+      }
+
+      .building1 .window {
+        width: 15px;
+        height: 12px;
+        top: 20px;
+        left: 20px;
+      }
+
+      .building2 .window {
+        width: 12px;
+        height: 10px;
+        top: 15px;
+        right: 25px;
+      }
+
+      /* Cricket stumps */
+      .stumps {
+        position: absolute;
+        bottom: 35%;
+      }
+
+      .stump {
+        width: 3px;
+        height: 25px;
+        background: #deb887;
+        position: absolute;
+        border-radius: 1px;
+      }
+
+      .stump:nth-child(1) {
+        left: 0;
+      }
+      .stump:nth-child(2) {
+        left: 8px;
+      }
+      .stump:nth-child(3) {
+        left: 16px;
+      }
+
+      .bail {
+        position: absolute;
+        top: -2px;
+        left: -1px;
+        width: 20px;
+        height: 2px;
+        background: #8b4513;
+        border-radius: 1px;
+      }
+
+      .stumps-batting {
+        right: 25%;
+      }
+
+      .stumps-bowling {
+        left: 25%;
+      }
+
+      /* Chalk markings */
+      .chalk-line {
+        position: absolute;
+        bottom: 35%;
+        width: 40px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 1px;
+      }
+
+      .crease-batting {
+        right: 20%;
+      }
+
+      .crease-bowling {
+        left: 20%;
+      }
+
+      /* Broken bat */
+      .broken-bat {
+        position: absolute;
+        bottom: 32%;
+        right: 28%;
+        z-index: 10;
+      }
+
+      .bat-handle {
+        width: 8px;
+        height: 30px;
+        background: #8b4513;
+        border-radius: 4px;
+        transform: rotate(-30deg);
+        position: relative;
+      }
+
+      .bat-blade {
+        width: 20px;
+        height: 40px;
+        background: linear-gradient(to bottom, #f5deb3, #deb887);
+        border-radius: 10px 10px 0 0;
+        position: absolute;
+        bottom: 25px;
+        left: -6px;
+        transform: rotate(15deg);
+      }
+
+      .crack {
+        position: absolute;
+        top: 15px;
+        left: 50%;
+        width: 1px;
+        height: 20px;
+        background: #8b4513;
+        transform: translateX(-50%) rotate(10deg);
+      }
+
+      /* Cricket ball */
+      .ball {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: radial-gradient(circle, #dc143c 0%, #8b0000 100%);
+        border-radius: 50%;
+        bottom: 33%;
+        left: 45%;
+        animation: ballBounce 3s ease-in-out infinite;
+        z-index: 5;
+      }
+
+      @keyframes ballBounce {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        25% {
+          transform: translateY(-15px) scale(1.1);
+        }
+        50% {
+          transform: translateY(-8px) scale(0.9);
+        }
+        75% {
+          transform: translateY(-20px) scale(1.2);
+        }
+      }
+
+      /* Tin can (for extra nostalgia) */
+      .tin-can {
+        position: absolute;
+        bottom: 30%;
+        right: 15%;
+        width: 12px;
+        height: 15px;
+        background: linear-gradient(to bottom, #c0c0c0, #808080);
+        border-radius: 2px;
+        animation: canShake 2s ease-in-out infinite;
+      }
+
+      @keyframes canShake {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        25% {
+          transform: rotate(-5deg);
+        }
+        75% {
+          transform: rotate(5deg);
+        }
+      }
+
+      /* Players */
+      .player {
+        position: absolute;
+        bottom: 30%;
+      }
+
+      .player-body {
+        width: 25px;
+        height: 40px;
+        border-radius: 12px;
+        position: relative;
+      }
+
+      .player-head {
+        width: 18px;
+        height: 18px;
+        background: #fdbcb4;
+        border-radius: 50%;
+        position: absolute;
+        top: -15px;
+        left: 3.5px;
+      }
+
+      .player-hair {
+        width: 20px;
+        height: 10px;
+        background: #2c1810;
+        border-radius: 10px 10px 0 0;
+        position: absolute;
+        top: -5px;
+        left: -1px;
+      }
+
+      .player-arm {
+        width: 15px;
+        height: 6px;
+        background: #fdbcb4;
+        border-radius: 3px;
+        position: absolute;
+        top: 8px;
+      }
+
+      .player-arm.left {
+        left: -12px;
+        transform-origin: right center;
+      }
+
+      .player-arm.right {
+        right: -12px;
+        transform-origin: left center;
+      }
+
+      .player-leg {
+        width: 6px;
+        height: 20px;
+        background: #4169e1;
+        border-radius: 3px;
+        position: absolute;
+        bottom: -20px;
+      }
+
+      .player-leg.left {
+        left: 6px;
+      }
+      .player-leg.right {
+        right: 6px;
+      }
+
+      /* Batsman */
+      .batsman {
+        right: 30%;
+        animation: batsmanStance 4s ease-in-out infinite;
+      }
+
+      .batsman .player-body {
+        background: #ff6b6b;
+      }
+
+      .batsman .player-arm.right {
+        animation: batSwing 3s ease-in-out infinite;
+      }
+
+      @keyframes batSwing {
+        0%,
+        80% {
+          transform: rotate(0deg);
+        }
+        85% {
+          transform: rotate(-45deg);
+        }
+        90% {
+          transform: rotate(-60deg);
+        }
+        100% {
+          transform: rotate(0deg);
+        }
+      }
+
+      @keyframes batsmanStance {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(5px);
+        }
+      }
+
+      /* Bowler */
+      .bowler {
+        left: 30%;
+        animation: bowlerAction 4s ease-in-out infinite;
+      }
+
+      .bowler .player-body {
+        background: #4ecdc4;
+      }
+
+      .bowler .player-arm.right {
+        animation: bowlAction 4s ease-in-out infinite;
+      }
+
+      @keyframes bowlAction {
+        0%,
+        70% {
+          transform: rotate(0deg);
+        }
+        75% {
+          transform: rotate(-90deg);
+        }
+        80% {
+          transform: rotate(-120deg);
+        }
+        85% {
+          transform: rotate(-30deg);
+        }
+        100% {
+          transform: rotate(0deg);
+        }
+      }
+
+      @keyframes bowlerAction {
+        0%,
+        100% {
+          transform: translateX(0) rotate(0deg);
+        }
+        25% {
+          transform: translateX(-10px) rotate(-5deg);
+        }
+        75% {
+          transform: translateX(15px) rotate(10deg);
+        }
+      }
+
+      /* Fielders and spectators */
+      .spectator {
+        position: absolute;
+        bottom: 25%;
+      }
+
+      .spectator .player-body {
+        width: 20px;
+        height: 35px;
+        animation: cheer 5s ease-in-out infinite;
+      }
+
+      @keyframes cheer {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-5px);
+        }
+      }
+
+      .spectator1 {
+        left: 10%;
+        animation-delay: 0s;
+      }
+
+      .spectator1 .player-body {
+        background: #ffe66d;
+      }
+
+      .spectator2 {
+        left: 5%;
+        bottom: 20%;
+        animation-delay: -1s;
+      }
+
+      .spectator2 .player-body {
+        background: #95e1d3;
+      }
+
+      .spectator3 {
+        right: 10%;
+        animation-delay: -2s;
+      }
+
+      .spectator3 .player-body {
+        background: #f38ba8;
+      }
+
+      .spectator4 {
+        right: 5%;
+        bottom: 20%;
+        animation-delay: -3s;
+      }
+
+      .spectator4 .player-body {
+        background: #a8e6cf;
+      }
+
+      /* Arguing player */
+      .arguing-player {
+        position: absolute;
+        bottom: 28%;
+        left: 40%;
+        animation: argue 2s ease-in-out infinite;
+      }
+
+      .arguing-player .player-body {
+        background: #ff8c94;
+      }
+
+      .arguing-player .player-arm {
+        animation: pointFinger 1.5s ease-in-out infinite;
+      }
+
+      @keyframes argue {
+        0%,
+        100% {
+          transform: translateX(0) rotate(0deg);
+        }
+        25% {
+          transform: translateX(-3px) rotate(-2deg);
+        }
+        75% {
+          transform: translateX(3px) rotate(2deg);
+        }
+      }
+
+      @keyframes pointFinger {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(-30deg);
+        }
+      }
+
+      /* Match status display */
+      .match-status {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 10px;
+        text-align: center;
+        font-weight: bold;
+        animation: statusPulse 3s ease-in-out infinite;
+      }
+
+      @keyframes statusPulse {
+        0%,
+        100% {
+          background: rgba(0, 0, 0, 0.8);
+        }
+        50% {
+          background: rgba(220, 20, 60, 0.9);
+        }
+      }
+
+      .match-status h2 {
+        color: #ff6b6b;
+        margin-bottom: 5px;
+        font-size: 18px;
+      }
+
+      .match-status p {
+        font-size: 12px;
+        margin: 2px 0;
+      }
+
+      /* Nostalgic elements */
+      .memory-text {
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(139, 69, 19, 0.7);
+        font-style: italic;
+        font-size: 14px;
+        text-align: center;
+        animation: fadeInOut 6s ease-in-out infinite;
+      }
+
+      @keyframes fadeInOut {
+        0%,
+        100% {
+          opacity: 0.4;
+        }
+        50% {
+          opacity: 0.8;
+        }
+      }
+
+      /* Sound effects indicator */
+      .sound-effect {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        font-weight: bold;
+        color: #ff4500;
+        opacity: 0;
+        animation: soundPop 4s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      @keyframes soundPop {
+        0%,
+        90% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.5);
+        }
+        92% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+        97% {
+          opacity: 0.8;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.8);
+        }
+      }
+
+      /* Dust clouds */
+      .dust {
+        position: absolute;
+        width: 20px;
+        height: 8px;
+        background: rgba(139, 69, 19, 0.3);
+        border-radius: 50%;
+        animation: dustCloud 3s ease-in-out infinite;
+      }
+
+      @keyframes dustCloud {
+        0%,
+        100% {
+          opacity: 0;
+          transform: scale(0.5);
+        }
+        50% {
+          opacity: 0.6;
+          transform: scale(1.2);
+        }
+      }
+
+      .dust1 {
+        bottom: 25%;
+        left: 35%;
+        animation-delay: 0s;
+      }
+
+      .dust2 {
+        bottom: 27%;
+        right: 35%;
+        animation-delay: -1.5s;
+      }
+
+      /* Interactive elements */
+      .interactive-hint {
+        position: absolute;
+        top: 80px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        color: #333;
+        animation: hintBlink 4s ease-in-out infinite;
+      }
+
+      @keyframes hintBlink {
+        0%,
+        100% {
+          opacity: 0.7;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Buildings background -->
+    <div class="building building1">
+      <div class="window"></div>
+    </div>
+    <div class="building building2">
+      <div class="window"></div>
+    </div>
+    <div class="building building3"></div>
+
+    <!-- Match status -->
+    <div class="match-status">
+      <h2>LAST BALL • LAST WICKET</h2>
+      <p>Need 6 runs to win</p>
+      <p>1 wicket remaining</p>
+    </div>
+
+    <!-- Interactive hint -->
+    <div class="interactive-hint">
+      🏏 Click anywhere to hear the drama!<br />
+      🔊 Bat crack • Ball hit • Crowd roar
+    </div>
+
+    <!-- Sound effect indicator -->
+    <div class="sound-effect" id="soundEffect">CRACK!</div>
+
+    <!-- Street -->
+    <div class="street">
+      <div class="street-line"></div>
+    </div>
+
+    <!-- Cricket stumps -->
+    <div class="stumps stumps-batting">
+      <div class="stump"></div>
+      <div class="stump"></div>
+      <div class="stump"></div>
+      <div class="bail"></div>
+    </div>
+
+    <div class="stumps stumps-bowling">
+      <div class="stump"></div>
+      <div class="stump"></div>
+      <div class="stump"></div>
+      <div class="bail"></div>
+    </div>
+
+    <!-- Chalk markings -->
+    <div class="chalk-line crease-batting"></div>
+    <div class="chalk-line crease-bowling"></div>
+
+    <!-- Broken bat -->
+    <div class="broken-bat">
+      <div class="bat-handle"></div>
+      <div class="bat-blade">
+        <div class="crack"></div>
+      </div>
+    </div>
+
+    <!-- Cricket ball -->
+    <div class="ball"></div>
+
+    <!-- Tin can -->
+    <div class="tin-can"></div>
+
+    <!-- Dust clouds -->
+    <div class="dust dust1"></div>
+    <div class="dust dust2"></div>
+
+    <!-- Players -->
+    <div class="player batsman">
+      <div class="player-body">
+        <div class="player-head">
+          <div class="player-hair"></div>
+        </div>
+        <div class="player-arm left"></div>
+        <div class="player-arm right"></div>
+        <div class="player-leg left"></div>
+        <div class="player-leg right"></div>
+      </div>
+    </div>
+
+    <div class="player bowler">
+      <div class="player-body">
+        <div class="player-head">
+          <div class="player-hair"></div>
+        </div>
+        <div class="player-arm left"></div>
+        <div class="player-arm right"></div>
+        <div class="player-leg left"></div>
+        <div class="player-leg right"></div>
+      </div>
+    </div>
+
+    <!-- Arguing player -->
+    <div class="player arguing-player">
+      <div class="player-body">
+        <div class="player-head">
+          <div class="player-hair"></div>
+        </div>
+        <div class="player-arm left"></div>
+        <div class="player-arm right"></div>
+        <div class="player-leg left"></div>
+        <div class="player-leg right"></div>
+      </div>
+    </div>
+
+    <!-- Spectators -->
+    <div class="spectator spectator1">
+      <div class="player-body">
+        <div class="player-head">
+          <div class="player-hair"></div>
+        </div>
+        <div class="player-arm left"></div>
+        <div class="player-arm right"></div>
+        <div class="player-leg left"></div>
+        <div class="player-leg right"></div>
+      </div>
+    </div>
+
+    <div class="spectator spectator2">
+      <div class="player-body">
+        <div class="player-head">
+          <div class="player-hair"></div>
+        </div>
+        <div class="player-arm left"></div>
+        <div class="player-arm right"></div>
+        <div class="player-leg left"></div>
+        <div class="player-leg right"></div>
+      </div>
+    </div>
+
+    <div class="spectator spectator3">
+      <div class="player-body">
+        <div class="player-head">
+          <div class="player-hair"></div>
+        </div>
+        <div class="player-arm left"></div>
+        <div class="player-arm right"></div>
+        <div class="player-leg left"></div>
+        <div class="player-leg right"></div>
+      </div>
+    </div>
+
+    <div class="spectator spectator4">
+      <div class="player-body">
+        <div class="player-head">
+          <div class="player-hair"></div>
+        </div>
+        <div class="player-arm left"></div>
+        <div class="player-arm right"></div>
+        <div class="player-leg left"></div>
+        <div class="player-leg right"></div>
+      </div>
+    </div>
+
+    <!-- Nostalgic memory text -->
+    <div class="memory-text">
+      "That moment when everything stops... the bat, the ball, the dreams..."
+    </div>
+
+    <script>
+      // Sound effects simulation
+      const soundEffects = [
+        "CRACK!",
+        "THWACK!",
+        "CLANG!",
+        "HOWZAT!",
+        "OUT!",
+        "SIX!",
+      ];
+      const soundElement = document.getElementById("soundEffect");
+
+      let soundIndex = 0;
+
+      function playRandomSound() {
+        soundElement.textContent =
+          soundEffects[soundIndex % soundEffects.length];
+        soundElement.style.animation = "none";
+        setTimeout(() => {
+          soundElement.style.animation = "soundPop 2s ease-in-out";
+        }, 10);
+        soundIndex++;
+      }
+
+      // Auto play sounds
+      setInterval(playRandomSound, 6000);
+
+      // Click interaction
+      document.addEventListener("click", function (e) {
+        playRandomSound();
+
+        // Add temporary visual effects
+        const effect = document.createElement("div");
+        effect.style.position = "absolute";
+        effect.style.left = e.clientX + "px";
+        effect.style.top = e.clientY + "px";
+        effect.style.width = "20px";
+        effect.style.height = "20px";
+        effect.style.background =
+          "radial-gradient(circle, #FFD700, transparent)";
+        effect.style.borderRadius = "50%";
+        effect.style.animation = "dustCloud 1s ease-out";
+        effect.style.pointerEvents = "none";
+        document.body.appendChild(effect);
+
+        setTimeout(() => {
+          effect.remove();
+        }, 1000);
+      });
+
+      // Animate arguing intensely
+      setInterval(() => {
+        const arguingPlayer = document.querySelector(".arguing-player");
+        if (Math.random() > 0.6) {
+          arguingPlayer.style.transform =
+            "translateY(-8px) rotate(" + (Math.random() * 10 - 5) + "deg)";
+          setTimeout(() => {
+            arguingPlayer.style.transform = "translateY(0) rotate(0deg)";
+          }, 500);
+        }
+      }, 2000);
+
+      // Ball hitting tin can occasionally
+      setInterval(() => {
+        const ball = document.querySelector(".ball");
+        const tinCan = document.querySelector(".tin-can");
+
+        if (Math.random() > 0.7) {
+          ball.style.animation = "none";
+          ball.style.left = "80%";
+          ball.style.bottom = "28%";
+
+          setTimeout(() => {
+            tinCan.style.animation = "canShake 0.5s ease-in-out 3";
+            playRandomSound();
+          }, 200);
+
+          setTimeout(() => {
+            ball.style.animation = "ballBounce 3s ease-in-out infinite";
+            ball.style.left = "45%";
+            ball.style.bottom = "33%";
+            tinCan.style.animation = "canShake 2s ease-in-out infinite";
+          }, 2000);
+        }
+      }, 8000);
+
+      // Change nostalgic text
+      const nostalgicTexts = [
+        '"That moment when everything stops... the bat, the ball, the dreams..."',
+        '"One swing, one hope, one last chance to be the hero..."',
+        '"The crack of the bat echoing through childhood memories..."',
+        '"When the street was our stadium and dreams were our prize..."',
+        '"Every gully has a story, every match a memory..."',
+      ];
+
+      let textIndex = 0;
+      setInterval(() => {
+        const memoryText = document.querySelector(".memory-text");
+        memoryText.style.opacity = "0";
+        setTimeout(() => {
+          memoryText.textContent =
+            nostalgicTexts[textIndex % nostalgicTexts.length];
+          memoryText.style.opacity = "0.8";
+          textIndex++;
+        }, 1000);
+      }, 10000);
+
+      // Broken bat animation
+      setInterval(() => {
+        const brokenBat = document.querySelector(".broken-bat");
+        if (Math.random() > 0.8) {
+          brokenBat.style.animation = "argue 1s ease-in-out";
+          setTimeout(() => {
+            brokenBat.style.animation = "none";
+          }, 1000);
+        }
+      }, 5000);
+    </script>
+  </body>
+</html>

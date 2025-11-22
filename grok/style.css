@@ -1,0 +1,339 @@
+body {
+  font-family: Arial, sans-serif;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: #f0f0f0;
+}
+
+h1 {
+  text-align: center;
+  color: #333;
+}
+
+.cycle {
+  margin: 20px 0;
+  padding: 20px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.animation-container {
+  position: relative;
+  height: 200px;
+  border: 1px solid #ccc;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+button {
+  padding: 10px 20px;
+  background: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0056b3;
+}
+
+/* Carbon Cycle */
+#carbon-cycle .factory {
+  width: 50px;
+  height: 50px;
+  background: #555;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+
+#carbon-cycle .co2 {
+  width: 30px;
+  height: 30px;
+  background: #aaa;
+  border-radius: 50%;
+  position: absolute;
+  top: 20px;
+  left: 80px;
+  animation: co2-move 4s infinite;
+}
+
+#carbon-cycle .plant {
+  width: 40px;
+  height: 60px;
+  background: green;
+  position: absolute;
+  top: 100px;
+  left: 150px;
+}
+
+#carbon-cycle .animal {
+  width: 40px;
+  height: 40px;
+  background: brown;
+  position: absolute;
+  top: 100px;
+  left: 220px;
+}
+
+#carbon-cycle .decomposition {
+  width: 50px;
+  height: 20px;
+  background: #666;
+  position: absolute;
+  top: 160px;
+  left: 150px;
+}
+
+@keyframes co2-move {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(100px, 80px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Photosynthesis */
+#photosynthesis .sun {
+  width: 50px;
+  height: 50px;
+  background: yellow;
+  border-radius: 50%;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  animation: sun-shine 2s infinite;
+}
+
+#photosynthesis .leaf {
+  width: 60px;
+  height: 40px;
+  background: green;
+  position: absolute;
+  top: 100px;
+  left: 100px;
+}
+
+#photosynthesis .co2 {
+  width: 20px;
+  height: 20px;
+  background: #aaa;
+  border-radius: 50%;
+  position: absolute;
+  top: 100px;
+  left: 50px;
+  animation: co2-to-leaf 3s infinite;
+}
+
+#photosynthesis .o2 {
+  width: 20px;
+  height: 20px;
+  background: lightblue;
+  border-radius: 50%;
+  position: absolute;
+  top: 100px;
+  left: 170px;
+  animation: o2-release 3s infinite;
+}
+
+@keyframes sun-shine {
+  0% {
+    box-shadow: 0 0 10px yellow;
+  }
+  50% {
+    box-shadow: 0 0 20px yellow;
+  }
+  100% {
+    box-shadow: 0 0 10px yellow;
+  }
+}
+
+@keyframes co2-to-leaf {
+  Ascending order 0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(50px, 0);
+  }
+}
+
+@keyframes o2-release {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(-50px, -20px);
+  }
+}
+
+/* Rock Cycle */
+#rock-cycle .rock {
+  width: 50px;
+  height: 50px;
+  position: absolute;
+  top: 80px;
+}
+
+#rock-cycle .sedimentary {
+  background: #d2b48c;
+  left: 20px;
+}
+#rock-cycle .metamorphic {
+  background: #808080;
+  left: 100px;
+}
+#rock-cycle .igneous {
+  background: #4b2e2e;
+  left: 180px;
+}
+
+#rock-cycle .heat {
+  width: 30px;
+  height: 30px;
+  background: red;
+  position: absolute;
+  top: 20px;
+  left: 100px;
+  animation: heat-process 4s infinite;
+}
+
+#rock-cycle .erosion {
+  width: 30px;
+  height: 30px;
+  background: blue;
+  position: absolute;
+  top: 140px;
+  left: 100px;
+  animation: erosion-process 4s infinite;
+}
+
+@keyframes heat-process {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes erosion-process {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(50px, 0);
+  }
+}
+
+/* Nitrogen Cycle */
+#nitrogen-cycle .plant {
+  width: 40px;
+  height: 60px;
+  background: green;
+  position: absolute;
+  top: 100px;
+  left: 20px;
+}
+
+#nitrogen-cycle .bacteria {
+  width: 20px;
+  height: 20px;
+  background: purple;
+  position: absolute;
+  top: 140px;
+  left: 100px;
+  animation: bacteria-move 3s infinite;
+}
+
+#nitrogen-cycle .animal {
+  width: 40px;
+  height: 40px;
+  background: brown;
+  position: absolute;
+  top: 100px;
+  left: 180px;
+}
+
+#nitrogen-cycle .waste {
+  width: 30px;
+  height: 20px;
+  background: #666;
+  position: absolute;
+  top: 140px;
+  left: 220px;
+  animation: waste-move 3s infinite;
+}
+
+@keyframes bacteria-move {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(-50px, 0);
+  }
+}
+
+@keyframes waste-move {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(-50px, 0);
+  }
+}
+
+/* Seasons Cycle */
+#seasons-cycle .sun {
+  width: 50px;
+  height: 50px;
+  background: yellow;
+  border-radius: 50%;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+
+#seasons-cycle .earth {
+  width: 40px;
+  height: 40px;
+  background: blue;
+  border-radius: 50%;
+  position: absolute;
+  top: 100px;
+  left: 150px;
+  animation: earth-orbit 5s infinite linear;
+}
+
+#seasons-cycle .tilt {
+  width: 5px;
+  height: 50px;
+  background: black;
+  position: absolute;
+  top: 95px;
+  left: 165px;
+  transform: rotate(23.5deg);
+}
+
+@keyframes earth-orbit {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(100px, 0) rotate(360deg);
+  }
+}
+
+/* Pause animation class */
+.paused * {
+  animation-play-state: paused;
+}

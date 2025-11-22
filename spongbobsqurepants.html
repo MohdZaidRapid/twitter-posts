@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpongeBob & Friends Walking in Bikini Bottom</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Comic Sans MS", cursive;
+        background: linear-gradient(
+          180deg,
+          #87ceeb 0%,
+          #4682b4 30%,
+          #2f4f4f 70%,
+          #191970 100%
+        );
+        min-height: 100vh;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .ocean-floor {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(
+          0deg,
+          #f4a460 0%,
+          #deb887 50%,
+          #d2b48c 100%
+        );
+        z-index: 1;
+      }
+
+      /* Realistic SpongeBob */
+      .spongebob {
+        position: absolute;
+        width: 100px;
+        height: 120px;
+        bottom: 200px;
+        left: 100px;
+        z-index: 10;
+        animation: walk 4s infinite ease-in-out;
+      }
+
+      .spongebob-body {
+        width: 80px;
+        height: 100px;
+        background: linear-gradient(
+          45deg,
+          #ffff00 0%,
+          #ffd700 50%,
+          #ffff00 100%
+        );
+        border: 3px solid #000;
+        border-radius: 15px;
+        position: relative;
+        background-image: radial-circle(
+            circle at 20% 30%,
+            #ffa500 3px,
+            transparent 3px
+          ),
+          radial-gradient(circle at 60% 20%, #ffa500 2px, transparent 2px),
+          radial-gradient(circle at 30% 70%, #ffa500 4px, transparent 4px),
+          radial-gradient(circle at 70% 60%, #ffa500 3px, transparent 3px);
+      }
+
+      .spongebob-eyes {
+        position: absolute;
+        top: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 10px;
+      }
+
+      .eye {
+        width: 20px;
+        height: 25px;
+        background: white;
+        border: 2px solid #000;
+        border-radius: 50%;
+        position: relative;
+      }
+
+      .eye::after {
+        content: "";
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: #000;
+        border-radius: 50%;
+        top: 12px;
+        left: 6px;
+        animation: blink 3s infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        90%,
+        100% {
+          opacity: 1;
+        }
+        95% {
+          opacity: 0;
+        }
+      }
+
+      .spongebob-mouth {
+        position: absolute;
+        bottom: 25px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 15px;
+        height: 8px;
+        background: #000;
+        border-radius: 0 0 15px 15px;
+      }
+
+      .spongebob-teeth {
+        position: absolute;
+        bottom: 33px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 2px;
+      }
+
+      .tooth {
+        width: 4px;
+        height: 8px;
+        background: white;
+        border: 1px solid #000;
+      }
+
+      .spongebob-legs {
+        position: absolute;
+        bottom: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 20px;
+      }
+
+      .leg {
+        width: 12px;
+        height: 25px;
+        background: #ffff00;
+        border: 2px solid #000;
+        border-radius: 5px;
+        animation: legWalk 1s infinite ease-in-out;
+      }
+
+      .leg:nth-child(2) {
+        animation-delay: 0.5s;
+      }
+
+      @keyframes legWalk {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-5px) rotate(10deg);
+        }
+      }
+
+      .spongebob-arms {
+        position: absolute;
+        top: 40px;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .arm {
+        width: 8px;
+        height: 40px;
+        background: #ffff00;
+        border: 2px solid #000;
+        border-radius: 10px;
+        animation: armSwing 1s infinite ease-in-out;
+      }
+
+      .arm:nth-child(2) {
+        animation-delay: 0.5s;
+      }
+
+      @keyframes armSwing {
+        0%,
+        100% {
+          transform: rotate(10deg);
+        }
+        50% {
+          transform: rotate(-10deg);
+        }
+      }
+
+      /* Realistic Patrick */
+      .patrick {
+        position: absolute;
+        width: 90px;
+        height: 80px;
+        bottom: 200px;
+        left: 250px;
+        z-index: 10;
+        animation: walk 4.5s infinite ease-in-out;
+        animation-delay: -1s;
+      }
+
+      .patrick-body {
+        width: 80px;
+        height: 70px;
+        background: linear-gradient(
+          135deg,
+          #ffc0cb 0%,
+          #ffb6c1 50%,
+          #ff69b4 100%
+        );
+        border: 3px solid #000;
+        border-radius: 50% 50% 20% 20%;
+        position: relative;
+      }
+
+      .patrick-eyes {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 5px;
+      }
+
+      .patrick-mouth {
+        position: absolute;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 10px;
+        background: #000;
+        border-radius: 50%;
+      }
+
+      .patrick-legs {
+        position: absolute;
+        bottom: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 15px;
+      }
+
+      /* Realistic Squidward */
+      .squidward {
+        position: absolute;
+        width: 70px;
+        height: 130px;
+        bottom: 200px;
+        left: 400px;
+        z-index: 10;
+        animation: walk 3.5s infinite ease-in-out;
+        animation-delay: -2s;
+      }
+
+      .squidward-body {
+        width: 60px;
+        height: 80px;
+        background: linear-gradient(
+          180deg,
+          #40e0d0 0%,
+          #20b2aa 50%,
+          #008b8b 100%
+        );
+        border: 3px solid #000;
+        border-radius: 30px 30px 10px 10px;
+        position: relative;
+      }
+
+      .squidward-head {
+        position: absolute;
+        top: -40px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 60px;
+        background: linear-gradient(180deg, #40e0d0 0%, #20b2aa 100%);
+        border: 3px solid #000;
+        border-radius: 50% 50% 30% 30%;
+      }
+
+      .squidward-nose {
+        position: absolute;
+        top: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 8px;
+        height: 25px;
+        background: #40e0d0;
+        border: 2px solid #000;
+        border-radius: 10px;
+      }
+
+      .squidward-eyes {
+        position: absolute;
+        top: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+      }
+
+      .squidward-legs {
+        position: absolute;
+        bottom: -25px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+      }
+
+      .squid-leg {
+        width: 8px;
+        height: 30px;
+        background: #40e0d0;
+        border: 2px solid #000;
+        border-radius: 5px;
+        animation: squidWalk 1.2s infinite ease-in-out;
+      }
+
+      .squid-leg:nth-child(2) {
+        animation-delay: 0.3s;
+      }
+      .squid-leg:nth-child(3) {
+        animation-delay: 0.6s;
+      }
+      .squid-leg:nth-child(4) {
+        animation-delay: 0.9s;
+      }
+
+      @keyframes squidWalk {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-8px) rotate(15deg);
+        }
+      }
+
+      /* Mr. Krabs */
+      .mr-krabs {
+        position: absolute;
+        width: 80px;
+        height: 100px;
+        bottom: 200px;
+        left: 550px;
+        z-index: 10;
+        animation: walk 3s infinite ease-in-out;
+        animation-delay: -0.5s;
+      }
+
+      .krabs-body {
+        width: 70px;
+        height: 60px;
+        background: linear-gradient(
+          45deg,
+          #dc143c 0%,
+          #b22222 50%,
+          #8b0000 100%
+        );
+        border: 3px solid #000;
+        border-radius: 50%;
+        position: relative;
+      }
+
+      .krabs-shell {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 40px;
+        background: linear-gradient(180deg, #dc143c 0%, #b22222 100%);
+        border: 3px solid #000;
+        border-radius: 50% 50% 20% 20%;
+      }
+
+      .krabs-eyes {
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 20px;
+      }
+
+      .krabs-eye {
+        width: 8px;
+        height: 25px;
+        background: #ffff00;
+        border: 2px solid #000;
+        border-radius: 5px;
+        position: relative;
+      }
+
+      .krabs-eye::after {
+        content: "";
+        position: absolute;
+        bottom: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 4px;
+        background: #000;
+        border-radius: 50%;
+      }
+
+      .krabs-claws {
+        position: absolute;
+        top: 20px;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .claw {
+        width: 15px;
+        height: 20px;
+        background: #dc143c;
+        border: 2px solid #000;
+        border-radius: 10px 10px 5px 5px;
+        animation: clawWalk 1s infinite ease-in-out;
+      }
+
+      .claw:nth-child(2) {
+        animation-delay: 0.5s;
+      }
+
+      @keyframes clawWalk {
+        0%,
+        100% {
+          transform: rotate(-10deg);
+        }
+        50% {
+          transform: rotate(10deg);
+        }
+      }
+
+      .krabs-legs {
+        position: absolute;
+        bottom: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+      }
+
+      /* Walking animation for all characters */
+      @keyframes walk {
+        0% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(200px);
+        }
+        50% {
+          transform: translateX(400px);
+        }
+        75% {
+          transform: translateX(200px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+
+      /* Environment elements */
+      .pineapple-house {
+        position: absolute;
+        bottom: 200px;
+        right: 300px;
+        width: 120px;
+        height: 150px;
+        background: linear-gradient(45deg, #ffa500 0%, #ff8c00 100%);
+        border: 4px solid #000;
+        border-radius: 50% 50% 20% 20%;
+        z-index: 5;
+      }
+
+      .pineapple-house::before {
+        content: "";
+        position: absolute;
+        top: -30px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 40px;
+        background: #228b22;
+        border: 3px solid #000;
+        clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      }
+
+      .pineapple-pattern {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(
+            circle at 25% 25%,
+            #ff6347 8px,
+            transparent 8px
+          ),
+          radial-gradient(circle at 75% 25%, #ff6347 8px, transparent 8px),
+          radial-gradient(circle at 25% 50%, #ff6347 8px, transparent 8px),
+          radial-gradient(circle at 75% 50%, #ff6347 8px, transparent 8px),
+          radial-gradient(circle at 25% 75%, #ff6347 8px, transparent 8px),
+          radial-gradient(circle at 75% 75%, #ff6347 8px, transparent 8px);
+        background-size: 50px 50px;
+        border-radius: 50% 50% 20% 20%;
+      }
+
+      .squidward-house {
+        position: absolute;
+        bottom: 200px;
+        right: 500px;
+        width: 80px;
+        height: 120px;
+        background: linear-gradient(180deg, #4682b4 0%, #2f4f4f 100%);
+        border: 4px solid #000;
+        border-radius: 10px;
+        z-index: 5;
+      }
+
+      .squidward-house::before {
+        content: "";
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 30px;
+        background: #2f4f4f;
+        border: 3px solid #000;
+        clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      }
+
+      .patrick-rock {
+        position: absolute;
+        bottom: 200px;
+        right: 150px;
+        width: 100px;
+        height: 60px;
+        background: linear-gradient(45deg, #808080 0%, #696969 100%);
+        border: 4px solid #000;
+        border-radius: 50%;
+        z-index: 5;
+      }
+
+      /* Bubbles and underwater effects */
+      .bubble {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 50%;
+        animation: bubbleFloat 6s infinite linear;
+        z-index: 2;
+      }
+
+      @keyframes bubbleFloat {
+        0% {
+          transform: translateY(100vh) scale(0);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-100px) scale(1);
+          opacity: 0;
+        }
+      }
+
+      .seaweed {
+        position: absolute;
+        bottom: 200px;
+        width: 20px;
+        height: 100px;
+        background: linear-gradient(0deg, #228b22, #32cd32);
+        border: 2px solid #006400;
+        border-radius: 10px;
+        animation: seaweedSway 4s infinite ease-in-out;
+        z-index: 3;
+      }
+
+      @keyframes seaweedSway {
+        0%,
+        100% {
+          transform: rotate(-10deg);
+        }
+        50% {
+          transform: rotate(10deg);
+        }
+      }
+
+      .coral {
+        position: absolute;
+        bottom: 200px;
+        width: 40px;
+        height: 60px;
+        background: linear-gradient(45deg, #ff7f50, #ff4500);
+        border: 2px solid #8b4513;
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        z-index: 3;
+      }
+
+      /* Jellyfish */
+      .jellyfish {
+        position: absolute;
+        width: 50px;
+        height: 50px;
+        animation: jellyfishSwim 12s infinite linear;
+        z-index: 4;
+      }
+
+      .jellyfish-body {
+        width: 40px;
+        height: 30px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 192, 203, 0.8) 0%,
+          rgba(255, 105, 180, 0.6) 100%
+        );
+        border: 2px solid rgba(255, 20, 147, 0.8);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        position: relative;
+      }
+
+      .jellyfish-tentacles {
+        position: absolute;
+        bottom: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 3px;
+      }
+
+      .tentacle {
+        width: 2px;
+        height: 25px;
+        background: rgba(255, 105, 180, 0.7);
+        border-radius: 2px;
+        animation: tentacleWave 1s infinite ease-in-out;
+      }
+
+      .tentacle:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .tentacle:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes tentacleWave {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(15deg);
+        }
+      }
+
+      @keyframes jellyfishSwim {
+        0% {
+          left: -100px;
+          top: 150px;
+        }
+        25% {
+          left: 25%;
+          top: 100px;
+        }
+        50% {
+          left: 50%;
+          top: 200px;
+        }
+        75% {
+          left: 75%;
+          top: 120px;
+        }
+        100% {
+          left: calc(100% + 100px);
+          top: 180px;
+        }
+      }
+
+      /* Walking path indicator */
+      .path {
+        position: absolute;
+        bottom: 190px;
+        left: 0;
+        width: 100%;
+        height: 10px;
+        background: repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 20px,
+          rgba(255, 255, 255, 0.3) 20px,
+          rgba(255, 255, 255, 0.3) 25px
+        );
+        z-index: 1;
+      }
+
+      /* Character info panel */
+      .info-panel {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 20px;
+        border-radius: 15px;
+        border: 3px solid #000;
+        z-index: 20;
+        max-width: 300px;
+      }
+
+      .character-info {
+        margin-bottom: 15px;
+        font-size: 14px;
+        font-weight: bold;
+      }
+
+      .location-info {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 15px;
+        border-radius: 15px;
+        border: 3px solid #000;
+        z-index: 20;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ocean-floor"></div>
+    <div class="path"></div>
+
+    <!-- SpongeBob -->
+    <div class="spongebob">
+      <div class="spongebob-body">
+        <div class="spongebob-eyes">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+        <div class="spongebob-teeth">
+          <div class="tooth"></div>
+          <div class="tooth"></div>
+        </div>
+        <div class="spongebob-mouth"></div>
+        <div class="spongebob-arms">
+          <div class="arm"></div>
+          <div class="arm"></div>
+        </div>
+      </div>
+      <div class="spongebob-legs">
+        <div class="leg"></div>
+        <div class="leg"></div>
+      </div>
+    </div>
+
+    <!-- Patrick -->
+    <div class="patrick">
+      <div class="patrick-body">
+        <div class="patrick-eyes">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+        <div class="patrick-mouth"></div>
+      </div>
+      <div class="patrick-legs">
+        <div class="leg"></div>
+        <div class="leg"></div>
+      </div>
+    </div>
+
+    <!-- Squidward -->
+    <div class="squidward">
+      <div class="squidward-head">
+        <div class="squidward-eyes">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+        <div class="squidward-nose"></div>
+      </div>
+      <div class="squidward-body"></div>
+      <div class="squidward-legs">
+        <div class="squid-leg"></div>
+        <div class="squid-leg"></div>
+        <div class="squid-leg"></div>
+        <div class="squid-leg"></div>
+      </div>
+    </div>
+
+    <!-- Mr. Krabs -->
+    <div class="mr-krabs">
+      <div class="krabs-eyes">
+        <div class="krabs-eye"></div>
+        <div class="krabs-eye"></div>
+      </div>
+      <div class="krabs-shell"></div>
+      <div class="krabs-body">
+        <div class="krabs-claws">
+          <div class="claw"></div>
+          <div class="claw"></div>
+        </div>
+      </div>
+      <div class="krabs-legs">
+        <div class="leg"></div>
+        <div class="leg"></div>
+      </div>
+    </div>
+
+    <!-- Houses -->
+    <div class="pineapple-house">
+      <div class="pineapple-pattern"></div>
+    </div>
+    <div class="squidward-house"></div>
+    <div class="patrick-rock"></div>
+
+    <!-- Environment -->
+    <div class="seaweed" style="left: 50px; animation-delay: 0s"></div>
+    <div class="seaweed" style="left: 150px; animation-delay: -1s"></div>
+    <div class="seaweed" style="right: 100px; animation-delay: -2s"></div>
+    <div class="seaweed" style="right: 250px; animation-delay: -0.5s"></div>
+
+    <div class="coral" style="left: 200px"></div>
+    <div class="coral" style="right: 200px"></div>
+    <div class="coral" style="left: 350px"></div>
+
+    <!-- Jellyfish -->
+    <div class="jellyfish" style="animation-delay: 0s">
+      <div class="jellyfish-body">
+        <div class="jellyfish-tentacles">
+          <div class="tentacle"></div>
+          <div class="tentacle"></div>
+          <div class="tentacle"></div>
+        </div>
+      </div>
+    </div>
+    <div class="jellyfish" style="animation-delay: -4s">
+      <div class="jellyfish-body">
+        <div class="jellyfish-tentacles">
+          <div class="tentacle"></div>
+          <div class="tentacle"></div>
+          <div class="tentacle"></div>
+        </div>
+      </div>
+    </div>
+    <div class="jellyfish" style="animation-delay: -8s">
+      <div class="jellyfish-body">
+        <div class="jellyfish-tentacles">
+          <div class="tentacle"></div>
+          <div class="tentacle"></div>
+          <div class="tentacle"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Panels -->
+    <div class="info-panel">
+      <div class="character-info">🧽 SpongeBob SquarePants</div>
+      <div class="character-info">⭐ Patrick Star</div>
+      <div class="character-info">🐙 Squidward Tentacles</div>
+      <div class="character-info">🦀 Eugene Krabs</div>
+      <div style="margin-top: 15px; font-size: 12px; color: #666">
+        Watch them take their daily walk around Bikini Bottom!
+      </div>
+    </div>
+
+    <div class="location-info">
+      <div style="font-size: 18px; font-weight: bold; margin-bottom: 5px">
+        🏠 Bikini Bottom
+      </div>
+      <div style="font-size: 12px">Conch Street Neighborhood</div>
+      <div style="font-size: 12px; margin-top: 5px">🌊 Pacific Ocean Floor</div>
+    </div>
+
+    <script>
+      // Create continuous bubble effect
+      function createBubble() {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+
+        const size = Math.random() * 20 + 10;
+        bubble.style.width = size + "px";
+        bubble.style.height = size + "px";
+        bubble.style.left = Math.random() * window.innerWidth + "px";
+        bubble.style.animationDuration = Math.random() * 4 + 4 + "s";
+        bubble.style.animationDelay = Math.random() * 2 + "s";
+
+        document.body.appendChild(bubble);
+
+        setTimeout(() => {
+          if (bubble.parentNode) {
+            bubble.remove();
+          }
+        }, 8000);
+      }
+
+      // Create bubbles continuously
+      setInterval(createBubble, 800);
+
+      // Add some random movement variations
+      function addRandomMovements() {
+        const characters = [
+          ".spongebob",
+          ".patrick",
+          ".squidward",
+          ".mr-krabs",
+        ];
+
+        characters.forEach((selector, index) => {
+          const character = document.querySelector(selector);
+          if (character) {
+            // Add slight random vertical movement
+            character.style.animationDelay = `-${index * 0.5}s`;
+
+            // Random bounce effect occasionally
+            setInterval(() => {
+              if (Math.random() < 0.3) {
+                character.style.transform = "translateY(-10px)";
+                setTimeout(() => {
+                  character.style.transform = "";
+                }, 300);
+              }
+            }, 3000 + index * 1000);
+          }
+        });
+      }
+
+      // Initialize random movements
+      addRandomMovements();
+
+      // Add blinking animation to character eyes
+      function addBlinking() {
+        const eyes = document.querySelectorAll(
+          ".eye::after, .krabs-eye::after"
+        );
+        setInterval(() => {
+          document.querySelectorAll(".eye, .krabs-eye").forEach((eye) => {
+            if (Math.random() < 0.1) {
+              eye.style.transform = "scaleY(0.1)";
+              setTimeout(() => {
+                eye.style.transform = "";
+              }, 150);
+            }
+          });
+        }, 2000);
+      }
+
+      addBlinking();
+
+      // Make the ocean floor have some wave effects
+      function animateWaves() {
+        const oceanFloor = document.querySelector(".ocean-floor");
+        let waveOffset = 0;
+
+        setInterval(() => {
+          waveOffset += 0.1;
+          oceanFloor.style.background = `linear-gradient(${
+            90 + Math.sin(waveOffset) * 5
+          }deg, #F4A460 0%, #DEB887 50%, #D2B48C 100%)`;
+        }, 100);
+      }
+
+      animateWaves();
+
+      // Add sound effects simulation
+      function addSoundEffects() {
+        const soundMessages = [
+          "🧽 SpongeBob: 'I'm ready! I'm ready!'",
+          "⭐ Patrick: 'Is this the Krusty Krab?'",
+          "🐙 Squidward: 'Why do I even bother...'",
+          "🦀 Mr. Krabs: 'Ar ar ar ar!'",
+          "🎵 Jellyfish buzzing around...",
+          "🌊 Ocean waves flowing gently...",
+        ];
+
+        setInterval(() => {
+          if (Math.random() < 0.3) {
+            const message =
+              soundMessages[Math.floor(Math.random() * soundMessages.length)];
+            console.log(message);
+
+            // Show floating text effect
+            const floatingText = document.createElement("div");
+            floatingText.textContent = message.split(": ")[1] || message;
+            floatingText.style.cssText = `
+                        position: fixed;
+                        top: ${Math.random() * 200 + 100}px;
+                        left: ${
+                          Math.random() * (window.innerWidth - 200) + 100
+                        }px;
+                        color: white;
+                        font-size: 16px;
+                        font-weight: bold;
+                        text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+                        z-index: 30;
+                        pointer-events: none;
+                        animation: floatUp 3s ease-out forwards;
+                    `;
+
+            const style = document.createElement("style");
+            style.textContent = `
+                        @keyframes floatUp {
+                            0% { opacity: 1; transform: translateY(0); }
+                            100% { opacity: 0; transform: translateY(-50px); }
+                        }
+                    `;
+            document.head.appendChild(style);
+            document.body.appendChild(floatingText);
+
+            setTimeout(() => {
+              floatingText.remove();
+            }, 3000);
+          }
+        }, 4000);
+      }
+
+      addSoundEffects();
+
+      // Add day/night cycle
+      function dayNightCycle() {
+        let timeOfDay = 0;
+
+        setInterval(() => {
+          timeOfDay += 0.01;
+          const lightness = (Math.sin(timeOfDay) + 1) / 2;
+
+          document.body.style.background = `linear-gradient(180deg, 
+                    hsl(200, 60%, ${30 + lightness * 20}%) 0%, 
+                    hsl(220, 50%, ${25 + lightness * 15}%) 30%, 
+                    hsl(240, 40%, ${20 + lightness * 10}%) 70%, 
+                    hsl(250, 60%, ${10 + lightness * 15}%) 100%)`;
+
+          // Adjust character visibility
+          const characters = document.querySelectorAll(
+            ".spongebob, .patrick, .squidward, .mr-krabs"
+          );
+          characters.forEach((char) => {
+            char.style.filter = `brightness(${0.7 + lightness * 0.5})`;
+          });
+        }, 100);
+      }
+
+      dayNightCycle();
+
+      // Add fish swimming by occasionally
+      function addSwimmingFish() {
+        const fishColors = [
+          "#FFD700",
+          "#FF6347",
+          "#32CD32",
+          "#FF69B4",
+          "#87CEEB",
+        ];
+
+        setInterval(() => {
+          if (Math.random() < 0.4) {
+            const fish = document.createElement("div");
+            const color =
+              fishColors[Math.floor(Math.random() * fishColors.length)];
+
+            fish.innerHTML = "🐠";
+            fish.style.cssText = `
+                        position: absolute;
+                        font-size: 30px;
+                        top: ${Math.random() * 300 + 100}px;
+                        left: -50px;
+                        z-index: 4;
+                        filter: hue-rotate(${Math.random() * 360}deg);
+                        animation: swimAcross ${
+                          3 + Math.random() * 4
+                        }s linear forwards;
+                    `;
+
+            document.body.appendChild(fish);
+
+            setTimeout(() => {
+              fish.remove();
+            }, 8000);
+          }
+        }, 6000);
+
+        // Add swim animation
+        const style = document.createElement("style");
+        style.textContent = `
+                @keyframes swimAcross {
+                    0% { 
+                        left: -50px; 
+                        transform: translateY(0) scaleX(1);
+                    }
+                    50% { 
+                        transform: translateY(${
+                          Math.random() * 40 - 20
+                        }px) scaleX(1);
+                    }
+                    100% { 
+                        left: calc(100vw + 50px); 
+                        transform: translateY(0) scaleX(1);
+                    }
+                }
+            `;
+        document.head.appendChild(style);
+      }
+
+      addSwimmingFish();
+
+      console.log(
+        "🌊 Welcome to Bikini Bottom! SpongeBob and friends are taking their daily walk! 🧽⭐🐙🦀"
+      );
+      console.log(
+        "🎬 Features: Realistic characters, natural walking, day/night cycle, swimming fish, and floating dialogue!"
+      );
+      console.log(
+        "👀 Watch for occasional quotes and interactions appearing on screen!"
+      );
+    </script>
+  </body>
+</html>

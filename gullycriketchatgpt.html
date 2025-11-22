@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Last Ball, Last Wicket</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #fceabb; /* Light dusty color */
+      }
+      canvas {
+        display: block;
+        background: linear-gradient(to bottom, #eee, #ddd);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gullyCricket"></canvas>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <script>
+      const canvas = document.getElementById("gullyCricket");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const cw = canvas.width;
+      const ch = canvas.height;
+
+      const sound = new Howl({
+        src: ["https://actions.google.com/sounds/v1/impacts/crash.ogg"],
+        volume: 0.5,
+        autoplay: true,
+      });
+
+      const crack = new Howl({
+        src: ["https://actions.google.com/sounds/v1/sports/baseball_hit.ogg"],
+        volume: 0.7,
+      });
+
+      const shout = new Howl({
+        src: [
+          "https://actions.google.com/sounds/v1/human_voices/man_screaming.ogg",
+        ],
+        volume: 0.6,
+      });
+
+      let ball = { x: cw / 2, y: ch - 100, radius: 8, vy: -10 };
+      let bat = {
+        x: cw / 2 - 30,
+        y: ch - 110,
+        width: 60,
+        height: 10,
+        angle: 0,
+      };
+      let can = {
+        x: cw / 2 - 5,
+        y: ch - 120,
+        width: 10,
+        height: 20,
+        hit: false,
+      };
+
+      let animationFrame;
+
+      function drawScene() {
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Draw pitch
+        ctx.fillStyle = "#c2b280";
+        ctx.fillRect(cw / 2 - 100, ch - 150, 200, 100);
+
+        // Draw chalk stumps (wall)
+        ctx.fillStyle = "#ffffff";
+        for (let i = 0; i < 3; i++) {
+          ctx.fillRect(cw / 2 - 15 + i * 10, ch - 130, 2, 30);
+        }
+
+        // Draw can
+        if (!can.hit) {
+          ctx.fillStyle = "#888";
+          ctx.fillRect(can.x, can.y, can.width, can.height);
+        }
+
+        // Draw bat
+        ctx.save();
+        ctx.translate(bat.x + bat.width / 2, bat.y + bat.height / 2);
+        ctx.rotate(bat.angle);
+        ctx.fillStyle = "#964B00";
+        ctx.fillRect(-bat.width / 2, -bat.height / 2, bat.width, bat.height);
+        ctx.restore();
+
+        // Draw ball
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        ctx.fillStyle = "#d40000";
+        ctx.fill();
+      }
+
+      function update() {
+        ball.y += ball.vy;
+
+        // Ball hits bat
+        if (
+          ball.y < bat.y + bat.height &&
+          ball.y > bat.y &&
+          ball.x > bat.x &&
+          ball.x < bat.x + bat.width
+        ) {
+          ball.vy = -ball.vy * 0.7;
+          crack.play();
+          bat.angle = 0.5;
+          setTimeout(() => {
+            bat.angle = 0;
+          }, 300);
+        }
+
+        // Ball hits can
+        if (
+          !can.hit &&
+          ball.x > can.x &&
+          ball.x < can.x + can.width &&
+          ball.y > can.y &&
+          ball.y < can.y + can.height
+        ) {
+          can.hit = true;
+          sound.play();
+          setTimeout(() => shout.play(), 500);
+        }
+
+        drawScene();
+        animationFrame = requestAnimationFrame(update);
+      }
+
+      drawScene();
+      update();
+
+      window.addEventListener("resize", () => {
+        cancelAnimationFrame(animationFrame);
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        drawScene();
+        update();
+      });
+    </script>
+  </body>
+</html>

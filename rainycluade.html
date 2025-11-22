@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rainy Day Paper Boats</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #4a4a4a 0%,
+          #6b6b6b 50%,
+          #4a4a4a 100%
+        );
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Dark clouds */
+      .cloud {
+        position: absolute;
+        background: #2c2c2c;
+        border-radius: 50px;
+        opacity: 0.8;
+        animation: cloudMove 30s infinite linear;
+      }
+
+      .cloud:before {
+        content: "";
+        position: absolute;
+        background: #2c2c2c;
+        border-radius: 50px;
+      }
+
+      .cloud1 {
+        width: 120px;
+        height: 60px;
+        top: 5%;
+        left: -150px;
+        animation-duration: 25s;
+      }
+
+      .cloud1:before {
+        width: 80px;
+        height: 50px;
+        top: -25px;
+        left: 30px;
+      }
+
+      .cloud2 {
+        width: 100px;
+        height: 50px;
+        top: 15%;
+        left: -120px;
+        animation-duration: 35s;
+        animation-delay: -15s;
+      }
+
+      .cloud2:before {
+        width: 60px;
+        height: 40px;
+        top: -20px;
+        left: 25px;
+      }
+
+      @keyframes cloudMove {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(calc(100vw + 200px));
+        }
+      }
+
+      /* Rain */
+      .rain {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .raindrop {
+        position: absolute;
+        background: linear-gradient(
+          to bottom,
+          rgba(173, 216, 230, 0.8),
+          rgba(135, 206, 235, 0.6)
+        );
+        width: 2px;
+        height: 15px;
+        border-radius: 0 0 2px 2px;
+        animation: fall linear infinite;
+      }
+
+      @keyframes fall {
+        0% {
+          top: -20px;
+          opacity: 1;
+        }
+        100% {
+          top: 100vh;
+          opacity: 0.3;
+        }
+      }
+
+      /* Ground */
+      .ground {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 45%;
+        background: linear-gradient(to bottom, #8b7355 0%, #654321 100%);
+      }
+
+      /* Puddles */
+      .puddle {
+        position: absolute;
+        background: radial-gradient(
+          ellipse,
+          rgba(135, 206, 235, 0.7) 0%,
+          rgba(100, 149, 237, 0.5) 70%,
+          transparent 100%
+        );
+        border-radius: 50%;
+        animation: ripple 2s ease-in-out infinite;
+      }
+
+      @keyframes ripple {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.7;
+        }
+        50% {
+          transform: scale(1.1);
+          opacity: 0.5;
+        }
+      }
+
+      .puddle1 {
+        width: 150px;
+        height: 40px;
+        bottom: 10%;
+        left: 20%;
+        animation-delay: 0s;
+      }
+
+      .puddle2 {
+        width: 200px;
+        height: 50px;
+        bottom: 8%;
+        right: 25%;
+        animation-delay: -1s;
+      }
+
+      .puddle3 {
+        width: 120px;
+        height: 35px;
+        bottom: 12%;
+        left: 60%;
+        animation-delay: -0.5s;
+      }
+
+      /* Paper boats */
+      .paper-boat {
+        position: absolute;
+        width: 30px;
+        height: 20px;
+        z-index: 10;
+      }
+
+      .boat-body {
+        width: 30px;
+        height: 15px;
+        background: #f5f5dc;
+        border: 1px solid #d3d3d3;
+        border-radius: 0 0 15px 15px;
+        position: relative;
+        animation: float 3s ease-in-out infinite;
+      }
+
+      .boat-sail {
+        width: 0;
+        height: 0;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-bottom: 20px solid #ff6b6b;
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        animation: sailSway 2s ease-in-out infinite alternate;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-3px) rotate(1deg);
+        }
+      }
+
+      @keyframes sailSway {
+        0% {
+          transform: translateX(-50%) rotate(-2deg);
+        }
+        100% {
+          transform: translateX(-50%) rotate(2deg);
+        }
+      }
+
+      .boat1 {
+        bottom: 12%;
+        left: 22%;
+        animation-delay: 0s;
+      }
+
+      .boat2 {
+        bottom: 10%;
+        right: 27%;
+        animation-delay: -1.5s;
+      }
+
+      .boat2 .boat-sail {
+        border-bottom-color: #4ecdc4;
+      }
+
+      .boat3 {
+        bottom: 14%;
+        left: 62%;
+        animation-delay: -3s;
+      }
+
+      .boat3 .boat-sail {
+        border-bottom-color: #ffe66d;
+      }
+
+      /* Children */
+      .child {
+        position: absolute;
+        bottom: 25%;
+      }
+
+      .child-body {
+        width: 35px;
+        height: 55px;
+        background: #ff8c94;
+        border-radius: 17px;
+        position: relative;
+        animation: childBounce 4s ease-in-out infinite;
+      }
+
+      .child-head {
+        width: 28px;
+        height: 28px;
+        background: #fdbcb4;
+        border-radius: 50%;
+        position: absolute;
+        top: -22px;
+        left: 3.5px;
+      }
+
+      .child-hair {
+        width: 32px;
+        height: 18px;
+        background: #8b4513;
+        border-radius: 16px 16px 0 0;
+        position: absolute;
+        top: -10px;
+        left: -2px;
+      }
+
+      .child-arm {
+        width: 22px;
+        height: 10px;
+        background: #fdbcb4;
+        border-radius: 5px;
+        position: absolute;
+        top: 12px;
+        animation: makeBoat 3s ease-in-out infinite;
+      }
+
+      .child-arm.left {
+        left: -18px;
+        transform-origin: right center;
+      }
+
+      .child-arm.right {
+        right: -18px;
+        transform-origin: left center;
+        animation-delay: -1.5s;
+      }
+
+      @keyframes makeBoat {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        25% {
+          transform: rotate(-45deg);
+        }
+        50% {
+          transform: rotate(-20deg);
+        }
+        75% {
+          transform: rotate(-35deg);
+        }
+      }
+
+      .child-leg {
+        width: 10px;
+        height: 35px;
+        background: #4169e1;
+        border-radius: 5px;
+        position: absolute;
+        bottom: -35px;
+      }
+
+      .child-leg.left {
+        left: 10px;
+      }
+
+      .child-leg.right {
+        right: 10px;
+      }
+
+      .child1 {
+        left: 35%;
+        animation-delay: 0s;
+      }
+
+      .child2 {
+        right: 40%;
+        animation-delay: -2s;
+      }
+
+      .child2 .child-body {
+        background: #a8e6cf;
+      }
+
+      .child2 .child-hair {
+        background: #ffd700;
+      }
+
+      /* Boy styles */
+      .boy {
+        position: absolute;
+        bottom: 20%;
+      }
+
+      .boy-body {
+        width: 35px;
+        height: 55px;
+        background: #4a90e2;
+        border-radius: 17px;
+        position: relative;
+        animation: boyPlay 3.5s ease-in-out infinite;
+      }
+
+      .boy-head {
+        width: 28px;
+        height: 28px;
+        background: #fdbcb4;
+        border-radius: 50%;
+        position: absolute;
+        top: -22px;
+        left: 3.5px;
+      }
+
+      .boy-hair {
+        width: 28px;
+        height: 15px;
+        background: #2c1810;
+        border-radius: 14px 14px 0 0;
+        position: absolute;
+        top: -8px;
+        left: 0px;
+      }
+
+      .boy-arm {
+        width: 22px;
+        height: 10px;
+        background: #fdbcb4;
+        border-radius: 5px;
+        position: absolute;
+        top: 12px;
+        animation: launchBoat 2.5s ease-in-out infinite;
+      }
+
+      .boy-arm.left {
+        left: -18px;
+        transform-origin: right center;
+      }
+
+      .boy-arm.right {
+        right: -18px;
+        transform-origin: left center;
+        animation-delay: -1.2s;
+      }
+
+      @keyframes launchBoat {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        30% {
+          transform: rotate(-30deg);
+        }
+        60% {
+          transform: rotate(20deg);
+        }
+        80% {
+          transform: rotate(-10deg);
+        }
+      }
+
+      .boy-leg {
+        width: 10px;
+        height: 35px;
+        background: #228b22;
+        border-radius: 5px;
+        position: absolute;
+        bottom: -35px;
+      }
+
+      .boy-leg.left {
+        left: 10px;
+      }
+
+      .boy-leg.right {
+        right: 10px;
+      }
+
+      .boy1 {
+        left: 15%;
+        animation-delay: 0s;
+      }
+
+      .boy2 {
+        right: 15%;
+        animation-delay: -1.8s;
+      }
+
+      .boy2 .boy-body {
+        background: #e74c3c;
+      }
+
+      .boy2 .boy-hair {
+        background: #8b4513;
+      }
+
+      .boy2 .boy-leg {
+        background: #2c3e50;
+      }
+
+      @keyframes boyPlay {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        25% {
+          transform: translateY(-5px) rotate(-1deg);
+        }
+        50% {
+          transform: translateY(-10px) rotate(1deg);
+        }
+        75% {
+          transform: translateY(-3px) rotate(0deg);
+        }
+      }
+
+      @keyframes childBounce {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      /* Umbrella */
+      .umbrella {
+        position: absolute;
+        bottom: 30%;
+        left: 10%;
+        z-index: 5;
+      }
+
+      .umbrella-handle {
+        width: 3px;
+        height: 60px;
+        background: #8b4513;
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .umbrella-canopy {
+        width: 80px;
+        height: 40px;
+        background: #ff1493;
+        border-radius: 40px 40px 0 0;
+        position: absolute;
+        bottom: 55px;
+        left: 50%;
+        transform: translateX(-50%);
+        animation: umbrellaShake 2s ease-in-out infinite;
+      }
+
+      @keyframes umbrellaShake {
+        0%,
+        100% {
+          transform: translateX(-50%) rotate(0deg);
+        }
+        25% {
+          transform: translateX(-50%) rotate(-2deg);
+        }
+        75% {
+          transform: translateX(-50%) rotate(2deg);
+        }
+      }
+
+      /* Rain controls */
+      .rain-controls {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        z-index: 100;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .rain-slider {
+        width: 150px;
+        margin: 10px 0;
+      }
+
+      /* Paper making animation */
+      .paper-piece {
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        background: white;
+        border: 1px solid #ccc;
+        border-radius: 2px;
+        animation: paperFold 2s ease-in-out infinite;
+      }
+
+      @keyframes paperFold {
+        0%,
+        100% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(0.7) rotate(45deg);
+          opacity: 0.7;
+        }
+      }
+
+      /* Splash effects */
+      .splash {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        background: rgba(135, 206, 235, 0.8);
+        border-radius: 50%;
+        animation: splashEffect 1s ease-out infinite;
+      }
+
+      @keyframes splashEffect {
+        0% {
+          transform: scale(0);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(3);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Dark storm clouds -->
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+
+    <!-- Rain container -->
+    <div class="rain" id="rain"></div>
+
+    <!-- Rain controls -->
+    <div class="rain-controls">
+      <label
+        for="rainIntensity"
+        style="font-family: Arial, sans-serif; font-weight: bold; color: #333"
+        >Rain Intensity:</label
+      >
+      <input
+        type="range"
+        id="rainIntensity"
+        class="rain-slider"
+        min="1"
+        max="4"
+        value="2"
+        step="1"
+      />
+      <div
+        id="rainLevel"
+        style="font-family: Arial, sans-serif; color: #666; margin-top: 5px"
+      >
+        Light Rain
+      </div>
+    </div>
+
+    <!-- Umbrella -->
+    <div class="umbrella">
+      <div class="umbrella-canopy"></div>
+      <div class="umbrella-handle"></div>
+    </div>
+
+    <!-- Children making paper boats -->
+    <div class="child child1">
+      <div class="child-body">
+        <div class="child-head">
+          <div class="child-hair"></div>
+        </div>
+        <div class="child-arm left"></div>
+        <div class="child-arm right"></div>
+        <div class="child-leg left"></div>
+        <div class="child-leg right"></div>
+      </div>
+      <!-- Paper pieces around child -->
+      <div
+        class="paper-piece"
+        style="top: 10px; left: -30px; animation-delay: 0s"
+      ></div>
+      <div
+        class="paper-piece"
+        style="top: 20px; right: -25px; animation-delay: -0.5s"
+      ></div>
+    </div>
+
+    <div class="child child2">
+      <div class="child-body">
+        <div class="child-head">
+          <div class="child-hair"></div>
+        </div>
+        <div class="child-arm left"></div>
+        <div class="child-arm right"></div>
+        <div class="child-leg left"></div>
+        <div class="child-leg right"></div>
+      </div>
+      <!-- Paper pieces around child -->
+      <div
+        class="paper-piece"
+        style="top: 15px; left: -35px; animation-delay: -1s"
+      ></div>
+      <div
+        class="paper-piece"
+        style="top: 25px; right: -30px; animation-delay: -1.5s"
+      ></div>
+    </div>
+
+    <!-- Puddles -->
+    <div class="puddle puddle1"></div>
+    <div class="puddle puddle2"></div>
+    <div class="puddle puddle3"></div>
+
+    <!-- Paper boats floating in puddles -->
+    <div class="paper-boat boat1">
+      <div class="boat-body">
+        <div class="boat-sail"></div>
+      </div>
+    </div>
+    <div class="paper-boat boat2">
+      <div class="boat-body">
+        <div class="boat-sail"></div>
+      </div>
+    </div>
+    <div class="paper-boat boat3">
+      <div class="boat-body">
+        <div class="boat-sail"></div>
+      </div>
+    </div>
+
+    <!-- Ground -->
+    <div class="ground"></div>
+
+    <script>
+      // Create raindrops
+      function createRain(intensity = 50) {
+        const rainContainer = document.getElementById("rain");
+        rainContainer.innerHTML = ""; // Clear existing rain
+
+        for (let i = 0; i < intensity; i++) {
+          const raindrop = document.createElement("div");
+          raindrop.className = "raindrop";
+          raindrop.style.left = Math.random() * 100 + "%";
+          raindrop.style.animationDuration = Math.random() * 0.5 + 0.5 + "s";
+          raindrop.style.animationDelay = Math.random() * 2 + "s";
+          raindrop.style.height = 10 + Math.random() * 10 + "px";
+          rainContainer.appendChild(raindrop);
+        }
+      }
+
+      // Rain intensity control
+      function adjustRainIntensity() {
+        const slider = document.getElementById("rainIntensity");
+        const rainLevel = document.getElementById("rainLevel");
+
+        slider.addEventListener("input", function () {
+          const intensity = parseInt(this.value);
+          let rainAmount, levelText;
+
+          switch (intensity) {
+            case 1:
+              rainAmount = 30;
+              levelText = "Light Drizzle";
+              break;
+            case 2:
+              rainAmount = 60;
+              levelText = "Light Rain";
+              break;
+            case 3:
+              rainAmount = 100;
+              levelText = "Heavy Rain";
+              break;
+            case 4:
+              rainAmount = 150;
+              levelText = "Storm";
+              break;
+          }
+
+          rainLevel.textContent = levelText;
+          createRain(rainAmount);
+        });
+      }
+
+      // Create splash effects in puddles
+      function createSplashes() {
+        const puddles = document.querySelectorAll(".puddle");
+
+        setInterval(() => {
+          puddles.forEach((puddle) => {
+            if (Math.random() > 0.3) {
+              const splash = document.createElement("div");
+              splash.className = "splash";
+              splash.style.left = Math.random() * 80 + 10 + "%";
+              splash.style.top = Math.random() * 50 + 25 + "%";
+              puddle.appendChild(splash);
+
+              setTimeout(() => {
+                splash.remove();
+              }, 1000);
+            }
+          });
+        }, 500);
+      }
+
+      // Animate boats moving slightly in puddles
+      function animateBoats() {
+        const boats = document.querySelectorAll(".paper-boat");
+
+        setInterval(() => {
+          boats.forEach((boat) => {
+            const randomX = Math.random() * 20 - 10;
+            const randomY = Math.random() * 10 - 5;
+            boat.style.transform = `translate(${randomX}px, ${randomY}px)`;
+
+            setTimeout(() => {
+              boat.style.transform = "translate(0, 0)";
+            }, 2000);
+          });
+        }, 4000);
+      }
+
+      // Add new paper boats occasionally
+      function addRandomBoat() {
+        const colors = ["#FF6B6B", "#4ECDC4", "#FFE66D", "#95E1D3", "#F38BA8"];
+        const puddles = document.querySelectorAll(".puddle");
+
+        setInterval(() => {
+          if (Math.random() > 0.7) {
+            const randomPuddle =
+              puddles[Math.floor(Math.random() * puddles.length)];
+            const boat = document.createElement("div");
+            boat.className = "paper-boat";
+            boat.style.left = Math.random() * 60 + 20 + "%";
+            boat.style.bottom = Math.random() * 20 + 10 + "%";
+
+            boat.innerHTML = `
+                        <div class="boat-body">
+                            <div class="boat-sail" style="border-bottom-color: ${
+                              colors[Math.floor(Math.random() * colors.length)]
+                            }"></div>
+                        </div>
+                    `;
+
+            document.body.appendChild(boat);
+
+            // Remove boat after some time
+            setTimeout(() => {
+              boat.remove();
+            }, 10000);
+          }
+        }, 8000);
+      }
+
+      // Initialize everything
+      createRain(60);
+      adjustRainIntensity();
+      createSplashes();
+      animateBoats();
+      addRandomBoat();
+
+      // Add click interaction to create new boats
+      document.addEventListener("click", function (e) {
+        if (
+          e.target === document.body ||
+          e.target.classList.contains("ground")
+        ) {
+          const boat = document.createElement("div");
+          boat.className = "paper-boat";
+          boat.style.left = e.clientX - 15 + "px";
+          boat.style.top = e.clientY - 10 + "px";
+          boat.style.position = "fixed";
+
+          const colors = [
+            "#FF6B6B",
+            "#4ECDC4",
+            "#FFE66D",
+            "#95E1D3",
+            "#F38BA8",
+          ];
+          boat.innerHTML = `
+                    <div class="boat-body">
+                        <div class="boat-sail" style="border-bottom-color: ${
+                          colors[Math.floor(Math.random() * colors.length)]
+                        }"></div>
+                    </div>
+                `;
+
+          document.body.appendChild(boat);
+
+          setTimeout(() => {
+            boat.remove();
+          }, 8000);
+        }
+      });
+    </script>
+  </body>
+</html>

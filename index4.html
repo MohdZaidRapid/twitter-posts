@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grove Street Mini (No Broken Images)</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        font-family: sans-serif;
+      }
+
+      canvas {
+        display: block;
+        margin: 0 auto;
+        background: url("https://opengameart.org/sites/default/files/background_9.png")
+          no-repeat center center;
+        background-size: cover;
+        border: 5px solid #0f0;
+      }
+
+      #missionBox {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 10px 15px;
+        border: 2px solid lime;
+        border-radius: 8px;
+        font-size: 16px;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gameCanvas" width="800" height="500"></canvas>
+    <div id="missionBox">Mission: Talk to Big Smoke</div>
+
+    <script>
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const player = {
+        x: 100,
+        y: 200,
+        width: 48,
+        height: 48,
+        speed: 4,
+        img: new Image(),
+      };
+      player.img.src =
+        "https://raw.githubusercontent.com/jlooper/pixijs-platformer/main/assets/characters/player.png";
+
+      const npc = {
+        x: 600,
+        y: 300,
+        width: 48,
+        height: 48,
+        img: new Image(),
+        name: "Big Smoke",
+        missionCompleted: false,
+      };
+      npc.img.src =
+        "https://raw.githubusercontent.com/jlooper/pixijs-platformer/main/assets/characters/npc.png";
+
+      const keys = {
+        ArrowUp: false,
+        ArrowDown: false,
+        ArrowLeft: false,
+        ArrowRight: false,
+      };
+
+      window.addEventListener("keydown", (e) => {
+        if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
+      });
+
+      function drawCharacter(char) {
+        ctx.drawImage(char.img, char.x, char.y, char.width, char.height);
+      }
+
+      function checkMission() {
+        const dx = player.x - npc.x;
+        const dy = player.y - npc.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const missionBox = document.getElementById("missionBox");
+
+        if (distance < 60 && !npc.missionCompleted) {
+          missionBox.innerText =
+            "✅ Mission Complete: You talked to Big Smoke!";
+          npc.missionCompleted = true;
+        }
+      }
+
+      function gameLoop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (keys.ArrowUp) player.y -= player.speed;
+        if (keys.ArrowDown) player.y += player.speed;
+        if (keys.ArrowLeft) player.x -= player.speed;
+        if (keys.ArrowRight) player.x += player.speed;
+
+        // Boundaries
+        player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
+        player.y = Math.max(
+          0,
+          Math.min(canvas.height - player.height, player.y)
+        );
+
+        drawCharacter(player);
+        drawCharacter(npc);
+
+        checkMission();
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      player.img.onload = () => {
+        gameLoop();
+      };
+    </script>
+  </body>
+</html>

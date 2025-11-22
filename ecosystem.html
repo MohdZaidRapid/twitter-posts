@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ocean Ecosystem</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(
+          to bottom,
+          #87ceeb 0%,
+          #4682b4 50%,
+          #191970 100%
+        );
+        font-family: "Arial", sans-serif;
+        overflow: hidden;
+      }
+
+      #container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      #controls {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 100;
+        background: rgba(0, 30, 60, 0.9);
+        padding: 20px;
+        border-radius: 12px;
+        color: white;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .control-group {
+        margin-bottom: 15px;
+      }
+
+      .control-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 14px;
+        color: #87ceeb;
+      }
+
+      button {
+        background: linear-gradient(45deg, #1e90ff, #00bfff);
+        border: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        color: white;
+        cursor: pointer;
+        margin: 2px;
+        transition: all 0.3s ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(30, 144, 255, 0.4);
+      }
+
+      input[type="range"] {
+        width: 100%;
+        margin: 5px 0;
+      }
+
+      #info {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(0, 30, 60, 0.9);
+        padding: 15px;
+        border-radius: 12px;
+        color: white;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font-size: 14px;
+        max-width: 300px;
+      }
+
+      .depth-indicator {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 30, 60, 0.9);
+        padding: 15px;
+        border-radius: 12px;
+        color: white;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .zone {
+        padding: 5px 0;
+        border-left: 3px solid;
+        padding-left: 10px;
+        margin: 5px 0;
+      }
+
+      .sunlight {
+        border-color: #ffff00;
+      }
+      .twilight {
+        border-color: #4169e1;
+      }
+      .midnight {
+        border-color: #000080;
+      }
+      .abyssal {
+        border-color: #191970;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="container">
+      <div id="controls">
+        <h3>Ocean Controls</h3>
+        <div class="control-group">
+          <label>Time of Day</label>
+          <input
+            type="range"
+            id="timeSlider"
+            min="0"
+            max="24"
+            value="12"
+            step="0.1"
+          />
+          <span id="timeDisplay">12:00</span>
+        </div>
+        <div class="control-group">
+          <label>Current Strength</label>
+          <input
+            type="range"
+            id="currentSlider"
+            min="0"
+            max="10"
+            value="5"
+            step="0.1"
+          />
+        </div>
+        <div class="control-group">
+          <button id="stormBtn">Trigger Storm</button>
+          <button id="pollutionBtn">Add Pollution</button>
+          <button id="overfishingBtn">Overfishing Effect</button>
+        </div>
+        <div class="control-group">
+          <button id="resetBtn">Reset Ecosystem</button>
+        </div>
+      </div>
+
+      <div class="depth-indicator">
+        <h4>Ocean Zones</h4>
+        <div class="zone sunlight">Sunlight Zone (0-200m)</div>
+        <div class="zone twilight">Twilight Zone (200-1000m)</div>
+        <div class="zone midnight">Midnight Zone (1000-4000m)</div>
+        <div class="zone abyssal">Abyssal Zone (4000m+)</div>
+      </div>
+
+      <div id="info">
+        <h4>Marine Life Activity</h4>
+        <div id="activity-info">
+          Diverse marine life thriving in natural conditions
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Scene setup
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(
+        75,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        2000
+      );
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x001122, 0.8);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      document.getElementById("container").appendChild(renderer.domElement);
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0x404040, 0.3);
+      scene.add(ambientLight);
+
+      const sunlight = new THREE.DirectionalLight(0xffffff, 1);
+      sunlight.position.set(0, 100, 0);
+      sunlight.castShadow = true;
+      sunlight.shadow.mapSize.width = 2048;
+      sunlight.shadow.mapSize.height = 2048;
+      scene.add(sunlight);
+
+      // Ocean zones
+      const zones = [];
+      const zoneColors = [
+        { color: 0x87ceeb, opacity: 0.3, y: 50 }, // Sunlight
+        { color: 0x4682b4, opacity: 0.5, y: 0 }, // Twilight
+        { color: 0x191970, opacity: 0.7, y: -50 }, // Midnight
+        { color: 0x000080, opacity: 0.9, y: -100 }, // Abyssal
+      ];
+
+      zoneColors.forEach((zone, i) => {
+        const geometry = new THREE.PlaneGeometry(400, 50);
+        const material = new THREE.MeshLambertMaterial({
+          color: zone.color,
+          transparent: true,
+          opacity: zone.opacity,
+        });
+        const plane = new THREE.Mesh(geometry, material);
+        plane.position.y = zone.y;
+        plane.rotation.x = -Math.PI / 2;
+        zones.push(plane);
+        scene.add(plane);
+      });
+
+      // Marine life arrays
+      const fish = [];
+      const plankton = [];
+      const predators = [];
+      const deepSeaCreatures = [];
+      const particles = [];
+
+      // Create fish school
+      function createFish(count, zone, size, color) {
+        const fishGroup = [];
+        for (let i = 0; i < count; i++) {
+          const geometry = new THREE.ConeGeometry(size, size * 2, 4);
+          const material = new THREE.MeshLambertMaterial({ color: color });
+          const fishMesh = new THREE.Mesh(geometry, material);
+
+          fishMesh.position.set(
+            (Math.random() - 0.5) * 300,
+            zone + (Math.random() - 0.5) * 20,
+            (Math.random() - 0.5) * 300
+          );
+
+          fishMesh.userData = {
+            velocity: new THREE.Vector3(
+              (Math.random() - 0.5) * 2,
+              (Math.random() - 0.5) * 0.5,
+              (Math.random() - 0.5) * 2
+            ),
+            zone: zone,
+            originalCount: count,
+            health: 1.0,
+          };
+
+          fishGroup.push(fishMesh);
+          scene.add(fishMesh);
+        }
+        return fishGroup;
+      }
+
+      // Create plankton
+      function createPlankton(count) {
+        for (let i = 0; i < count; i++) {
+          const geometry = new THREE.SphereGeometry(0.2, 4, 4);
+          const material = new THREE.MeshBasicMaterial({
+            color: 0x00ff00,
+            transparent: true,
+            opacity: 0.6,
+          });
+          const planktonMesh = new THREE.Mesh(geometry, material);
+
+          planktonMesh.position.set(
+            (Math.random() - 0.5) * 400,
+            30 + Math.random() * 40,
+            (Math.random() - 0.5) * 400
+          );
+
+          planktonMesh.userData = {
+            velocity: new THREE.Vector3(
+              (Math.random() - 0.5) * 0.5,
+              (Math.random() - 0.5) * 0.2,
+              (Math.random() - 0.5) * 0.5
+            ),
+            migrationOffset: Math.random() * Math.PI * 2,
+          };
+
+          plankton.push(planktonMesh);
+          scene.add(planktonMesh);
+        }
+      }
+
+      // Create bioluminescent creatures
+      function createBioluminescence() {
+        for (let i = 0; i < 50; i++) {
+          const geometry = new THREE.SphereGeometry(0.5, 8, 8);
+          const material = new THREE.MeshBasicMaterial({
+            color: Math.random() > 0.5 ? 0x00ffff : 0xff00ff,
+            transparent: true,
+            opacity: 0.8,
+          });
+          const creature = new THREE.Mesh(geometry, material);
+
+          creature.position.set(
+            (Math.random() - 0.5) * 300,
+            -30 - Math.random() * 70,
+            (Math.random() - 0.5) * 300
+          );
+
+          creature.userData = {
+            velocity: new THREE.Vector3(
+              (Math.random() - 0.5) * 1,
+              (Math.random() - 0.5) * 0.3,
+              (Math.random() - 0.5) * 1
+            ),
+            glowIntensity: Math.random(),
+          };
+
+          // Add glow effect
+          const light = new THREE.PointLight(creature.material.color, 2, 20);
+          creature.add(light);
+
+          deepSeaCreatures.push(creature);
+          scene.add(creature);
+        }
+      }
+
+      // Initialize marine life
+      fish.push(...createFish(80, 30, 1, 0xff6b35)); // Surface fish
+      fish.push(...createFish(60, 0, 0.8, 0x4285f4)); // Mid-water fish
+      fish.push(...createFish(40, -30, 0.6, 0x9c27b0)); // Deep fish
+      predators.push(...createFish(15, 10, 2, 0xff1744)); // Predators
+      createPlankton(200);
+      createBioluminescence();
+
+      // Ocean currents (particle system)
+      function createCurrents() {
+        for (let i = 0; i < 1000; i++) {
+          const geometry = new THREE.SphereGeometry(0.05, 4, 4);
+          const material = new THREE.MeshBasicMaterial({
+            color: 0x87ceeb,
+            transparent: true,
+            opacity: 0.3,
+          });
+          const particle = new THREE.Mesh(geometry, material);
+
+          particle.position.set(
+            (Math.random() - 0.5) * 500,
+            (Math.random() - 0.5) * 200,
+            (Math.random() - 0.5) * 500
+          );
+
+          particle.userData = {
+            velocity: new THREE.Vector3(
+              (Math.random() - 0.5) * 0.5,
+              (Math.random() - 0.5) * 0.2,
+              (Math.random() - 0.5) * 0.5
+            ),
+          };
+
+          particles.push(particle);
+          scene.add(particle);
+        }
+      }
+      createCurrents();
+
+      // Environmental effects
+      let stormActive = false;
+      let pollutionLevel = 0;
+      let overfishingActive = false;
+      let currentStrength = 5;
+      let timeOfDay = 12;
+
+      // Camera controls
+      camera.position.set(0, 20, 100);
+      camera.lookAt(0, 0, 0);
+
+      let cameraAngle = 0;
+      let cameraRadius = 100;
+
+      // Animation loop
+      function animate() {
+        requestAnimationFrame(animate);
+
+        const time = Date.now() * 0.001;
+
+        // Camera movement
+        cameraAngle += 0.005;
+        camera.position.x = Math.cos(cameraAngle) * cameraRadius;
+        camera.position.z = Math.sin(cameraAngle) * cameraRadius;
+        camera.lookAt(0, 0, 0);
+
+        // Fish movement and flocking
+        fish.forEach((fishMesh, index) => {
+          if (!fishMesh.userData.health || fishMesh.userData.health <= 0)
+            return;
+
+          const vel = fishMesh.userData.velocity;
+          const pos = fishMesh.position;
+
+          // Flocking behavior
+          const neighbors = fish.filter(
+            (other) => other !== fishMesh && pos.distanceTo(other.position) < 10
+          );
+
+          if (neighbors.length > 0) {
+            const avgPos = new THREE.Vector3();
+            const avgVel = new THREE.Vector3();
+
+            neighbors.forEach((neighbor) => {
+              avgPos.add(neighbor.position);
+              avgVel.add(neighbor.userData.velocity);
+            });
+
+            avgPos.divideScalar(neighbors.length);
+            avgVel.divideScalar(neighbors.length);
+
+            // Cohesion
+            vel.add(avgPos.sub(pos).multiplyScalar(0.001));
+            // Alignment
+            vel.add(avgVel.sub(vel).multiplyScalar(0.01));
+          }
+
+          // Zone boundaries
+          const targetY = fishMesh.userData.zone;
+          if (Math.abs(pos.y - targetY) > 25) {
+            vel.y += (targetY - pos.y) * 0.001;
+          }
+
+          // Current effects
+          vel.x += Math.sin(time + pos.z * 0.01) * currentStrength * 0.001;
+          vel.z += Math.cos(time + pos.x * 0.01) * currentStrength * 0.001;
+
+          // Storm effects
+          if (stormActive) {
+            vel.x += (Math.random() - 0.5) * 0.1;
+            vel.y += (Math.random() - 0.5) * 0.05;
+            vel.z += (Math.random() - 0.5) * 0.1;
+          }
+
+          // Apply movement
+          pos.add(vel);
+
+          // Damping
+          vel.multiplyScalar(0.99);
+
+          // Boundaries
+          if (Math.abs(pos.x) > 200) vel.x *= -1;
+          if (Math.abs(pos.z) > 200) vel.z *= -1;
+
+          // Rotation to face movement
+          fishMesh.lookAt(pos.clone().add(vel));
+
+          // Overfishing effects
+          if (overfishingActive && Math.random() < 0.0005) {
+            fishMesh.userData.health -= 0.1;
+            fishMesh.material.opacity = fishMesh.userData.health;
+          }
+        });
+
+        // Plankton vertical migration
+        plankton.forEach((planktonMesh) => {
+          const pos = planktonMesh.position;
+          const vel = planktonMesh.userData.velocity;
+
+          // Day/night migration
+          const migrationFactor = Math.sin(
+            (timeOfDay / 24) * Math.PI * 2 +
+              planktonMesh.userData.migrationOffset
+          );
+          vel.y = migrationFactor * 0.02;
+
+          pos.add(vel);
+
+          // Boundaries
+          if (pos.y > 70) pos.y = 70;
+          if (pos.y < -10) pos.y = -10;
+          if (Math.abs(pos.x) > 250) vel.x *= -1;
+          if (Math.abs(pos.z) > 250) vel.z *= -1;
+        });
+
+        // Bioluminescence
+        deepSeaCreatures.forEach((creature) => {
+          const pos = creature.position;
+          const vel = creature.userData.velocity;
+
+          pos.add(vel);
+
+          // Pulsing glow
+          const intensity =
+            0.5 +
+            Math.sin(time * 2 + creature.userData.glowIntensity * 10) * 0.5;
+          creature.children[0].intensity = intensity * 2;
+
+          // Boundaries
+          if (Math.abs(pos.x) > 200) vel.x *= -1;
+          if (Math.abs(pos.z) > 200) vel.z *= -1;
+          if (pos.y > -20) vel.y = -Math.abs(vel.y);
+          if (pos.y < -120) vel.y = Math.abs(vel.y);
+        });
+
+        // Current particles
+        particles.forEach((particle) => {
+          const pos = particle.position;
+          const vel = particle.userData.velocity;
+
+          vel.x += Math.sin(time + pos.z * 0.01) * currentStrength * 0.0001;
+          vel.z += Math.cos(time + pos.x * 0.01) * currentStrength * 0.0001;
+
+          pos.add(vel);
+
+          // Reset particles that go too far
+          if (pos.length() > 300) {
+            pos.set(
+              (Math.random() - 0.5) * 100,
+              (Math.random() - 0.5) * 200,
+              (Math.random() - 0.5) * 100
+            );
+          }
+        });
+
+        // Lighting changes based on time
+        const sunIntensity = Math.max(
+          0.1,
+          Math.sin((timeOfDay / 24) * Math.PI * 2)
+        );
+        sunlight.intensity = sunIntensity;
+
+        // Update zone visibility based on time
+        zones.forEach((zone, i) => {
+          const baseOpacity = zoneColors[i].opacity;
+          zone.material.opacity = baseOpacity * (0.3 + sunIntensity * 0.7);
+        });
+
+        renderer.render(scene, camera);
+      }
+
+      // Controls
+      document.getElementById("timeSlider").addEventListener("input", (e) => {
+        timeOfDay = parseFloat(e.target.value);
+        const hours = Math.floor(timeOfDay);
+        const minutes = Math.floor((timeOfDay - hours) * 60);
+        document.getElementById("timeDisplay").textContent = `${hours
+          .toString()
+          .padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+      });
+
+      document
+        .getElementById("currentSlider")
+        .addEventListener("input", (e) => {
+          currentStrength = parseFloat(e.target.value);
+        });
+
+      document.getElementById("stormBtn").addEventListener("click", () => {
+        stormActive = !stormActive;
+        document.getElementById("stormBtn").textContent = stormActive
+          ? "Stop Storm"
+          : "Trigger Storm";
+        document.getElementById("activity-info").textContent = stormActive
+          ? "Storm active! Marine life seeking shelter, strong currents disrupting normal behavior."
+          : "Storm ended. Marine life returning to normal patterns.";
+      });
+
+      document.getElementById("pollutionBtn").addEventListener("click", () => {
+        pollutionLevel += 0.2;
+        if (pollutionLevel > 1) pollutionLevel = 0;
+
+        // Visual pollution effect
+        renderer.setClearColor(
+          new THREE.Color().lerp(
+            new THREE.Color(0x001122),
+            new THREE.Color(0x2d1810),
+            pollutionLevel
+          )
+        );
+
+        document.getElementById("activity-info").textContent =
+          pollutionLevel > 0
+            ? `Pollution level: ${Math.round(
+                pollutionLevel * 100
+              )}%. Marine life health declining, visibility reduced.`
+            : "Waters cleared of pollution. Marine ecosystem recovering.";
+      });
+
+      document
+        .getElementById("overfishingBtn")
+        .addEventListener("click", () => {
+          overfishingActive = !overfishingActive;
+          document.getElementById("overfishingBtn").textContent =
+            overfishingActive ? "Stop Overfishing" : "Overfishing Effect";
+          document.getElementById("activity-info").textContent =
+            overfishingActive
+              ? "Overfishing active! Fish populations declining rapidly."
+              : "Fishing restrictions in place. Fish populations stabilizing.";
+        });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        location.reload();
+      });
+
+      // Handle window resize
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Start animation
+      animate();
+    </script>
+  </body>
+</html>

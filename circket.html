@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gully Cricket, 1998 – Last Ball Drama</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(to top, #a2d4ab 60%, #87ceeb 40%);
+      height: 100vh;
+      overflow: hidden;
+      font-family: sans-serif;
+      position: relative;
+    }
+    .field {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 60%;
+      background: repeating-linear-gradient(
+        45deg,
+        #7cfc00,
+        #7cfc00 10px,
+        #6dbf46 10px,
+        #6dbf46 20px
+      );
+      border-top: 4px solid #444;
+    }
+    .crowd {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 20%;
+      background: radial-gradient(#333, #000);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 1.5rem;
+      animation: cheer 1s infinite alternate;
+    }
+    @keyframes cheer {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+    .player {
+      position: absolute;
+      bottom: 25%;
+      width: 50px;
+      height: 100px;
+      background: #fdd835;
+      border-radius: 10px;
+    }
+    .batsman {
+      left: 50%;
+      transform: translateX(-50%);
+      animation: batSwing 4s infinite;
+    }
+    .bowler {
+      left: 20%;
+      animation: bowlRun 4s infinite;
+    }
+    @keyframes batSwing {
+      0%, 70% { transform: translateX(-50%) rotate(0); }
+      80% { transform: translateX(-50%) rotate(-25deg); }
+      90% { transform: translateX(-50%) rotate(10deg); }
+      100% { transform: translateX(-50%) rotate(0); }
+    }
+    @keyframes bowlRun {
+      0% { left: 20%; }
+      40% { left: 45%; }
+      50% { left: 50%; }
+      100% { left: 20%; }
+    }
+    .ball {
+      position: absolute;
+      bottom: 28%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      background: red;
+      border-radius: 50%;
+      animation: ballFlight 4s infinite;
+    }
+    @keyframes ballFlight {
+      0% { left: 30%; bottom: 45%; }
+      50% { left: 50%; bottom: 28%; }
+      80% { left: 80%; bottom: 70%; }
+      100% { left: 100%; bottom: 10%; opacity: 0; }
+    }
+    .stumps {
+      position: absolute;
+      bottom: 25%;
+      left: 52%;
+      width: 10px;
+      height: 30px;
+      background: #8b0000;
+      box-shadow: 10px 0 #8b0000, 20px 0 #8b0000;
+    }
+    .title {
+      position: absolute;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #333;
+      font-size: 2rem;
+      background: rgba(255,255,255,0.8);
+      padding: 5px 15px;
+      border-radius: 8px;
+      box-shadow: 2px 2px 8px #999;
+    }
+    .wind {
+      position: absolute;
+      width: 40px;
+      height: 2px;
+      background: rgba(255,255,255,0.6);
+      top: 40%;
+      animation: windFlow 2s linear infinite;
+    }
+    @keyframes windFlow {
+      from { left: -50px; }
+      to { left: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="crowd">Crowd Cheering...</div>
+  <div class="title">Gully Cricket, 1998 – Last Ball Six!</div>
+  <div class="field"></div>
+  <div class="wind" style="animation-delay: 0s"></div>
+  <div class="wind" style="animation-delay: 1s; top: 30%"></div>
+  <div class="wind" style="animation-delay: 2s; top: 50%"></div>
+
+  <div class="player batsman"></div>
+  <div class="player bowler"></div>
+  <div class="stumps"></div>
+  <div class="ball"></div>
+
+  <audio autoplay loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/26/audio_205c1426f2.mp3?filename=kids-cheering-3-18699.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+</body>
+</html>
